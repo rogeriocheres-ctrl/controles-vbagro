@@ -31,7 +31,7 @@
   h2 { font-size: 20px; margin: 4px 0 14px; }
   h3 { font-size: 16px; margin: 20px 0 10px; color: var(--cinza); text-transform: uppercase; letter-spacing: .03em; }
   label { display: block; font-weight: 600; margin: 16px 0 6px; }
-  input[type=text], input[type=password], input[type=date], input[type=search], textarea, select {
+  input[type=text], input:not([type]), input[type=password], input[type=date], input[type=search], textarea, select {
     width: 100%; font-size: 18px; padding: 14px; border: 1.5px solid var(--linha); border-radius: 12px;
     background: #fff; color: var(--texto); font-family: inherit; }
   input:focus, textarea:focus, select:focus { outline: none; border-color: var(--verde2); }
@@ -264,6 +264,24 @@
   .onde .baia-g { font-size: 40px; font-weight: 800; color: var(--verde); line-height: 1.15; margin-top: 4px; word-break: break-word; }
   .dados { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 15px; }
   .dados span { color: var(--cinza); } .dados b { word-break: break-word; }
+  .med-linha { display: flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid var(--linha); border-radius: 14px; padding: 10px 12px; margin-top: 8px; }
+  .med-linha .nm { flex: 1; min-width: 0; } .med-linha .nm b { display: block; font-size: 16px; } .med-linha .nm small { color: var(--cinza); font-size: 13px; }
+  .med-linha input { width: 82px; text-align: right; font-weight: 800; font-size: 20px; padding: 10px 8px; margin: 0; }
+  .med-linha .un { font-weight: 700; width: 42px; }
+  .med-linha .x { background: none; border: none; color: var(--erro); font-size: 22px; padding: 6px; cursor: pointer; }
+  .res-med { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--linha); padding: 12px 4px; font: inherit; color: inherit; cursor: pointer; }
+  .res-med b { font-size: 16px; } .res-med small { display: block; color: var(--cinza); font-size: 13px; }
+  .abas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .abas button { border: 1.5px solid var(--linha); background: #fff; border-radius: 12px; padding: 10px 4px; font-weight: 700; font-size: 14px; font-family: inherit; color: inherit; cursor: pointer; }
+  .abas button.sel { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .est { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border: 1.5px solid var(--linha); border-radius: 14px; padding: 11px 13px; margin-top: 8px; cursor: pointer; width: 100%; text-align: left; font: inherit; color: inherit; }
+  .est .nm { min-width: 0; } .est .nm b { display: block; } .est .nm small { color: var(--cinza); font-size: 13px; }
+  .est .sd { text-align: right; white-space: nowrap; font-weight: 800; font-size: 17px; } .est .sd small { display: block; font-weight: 500; font-size: 12px; color: var(--cinza); }
+  .ok-c { color: #1a7f37; } .baixo-c { color: #b54708; } .neg-c { color: #b42318; }
+  .nota-linha { background: #fff; border: 1.5px solid var(--linha); border-radius: 12px; padding: 10px; margin-top: 8px; }
+  .nota-linha .txt { font-size: 12px; color: var(--cinza); margin-top: 4px; word-break: break-word; }
+  .tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .tres input, .duas input, .duas select { margin: 0; }
   .anim { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--linha); border-radius: 14px; padding: 8px; margin: 8px 0; }
   .anim img { width: 74px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; background: #eee; }
   .anim .t { flex: 1; min-width: 0; } .anim .t b { font-size: 16px; word-break: break-all; } .anim .t div { font-size: 13.5px; color: var(--cinza); }
@@ -351,6 +369,53 @@
     <button class="btn sec" onclick="irPara('t-inicio')">Voltar ao início</button>
   </section>
 
+  <!-- MEDICAÇÃO: 1 animal → 2 causa → 3 medicamentos -->
+  <section class="tela" id="t-med">
+    <h2>💉 Medicação de animais</h2>
+    <div id="md-pa">
+      <div class="passo"><h3><span class="n">1</span>Qual é o animal?</h3>
+        <div class="grande-par">
+          <button class="btn grande" onclick="document.getElementById('md-foto').click()"><span class="ico">📷</span>Foto do brinco<small>lê o número</small></button>
+          <button class="btn grande galeria" onclick="document.getElementById('md-foto-gal').click()"><span class="ico">🖼️</span>Da galeria<small>foto já tirada</small></button>
+        </div>
+        <input type="file" id="md-foto" accept="image/*" capture="environment" style="display:none" onchange="fotoAnimal(this)">
+        <input type="file" id="md-foto-gal" accept="image/*" style="display:none" onchange="fotoAnimal(this)">
+        <label for="md-num">Ou digite o número do brinco</label>
+        <div class="linha-busca"><input type="search" id="md-num" inputmode="numeric" placeholder="Ex.: 3456" onkeydown="if(event.key==='Enter')buscarDigitado('md')">
+          <button class="btn" onclick="buscarDigitado('md')">Buscar</button></div>
+        <div id="md-achados"></div>
+      </div>
+    </div>
+    <div id="md-pd" style="display:none">
+      <div class="card animal-sel"><div><div class="rot">ANIMAL</div><b id="md-brinco"></b><div class="nota" id="md-local" style="margin-top:2px"></div></div>
+        <button class="btn sec mini-b" style="width:auto;margin:0" onclick="trocarAnimalMed()">Trocar</button></div>
+      <div class="passo"><h3><span class="n">2</span>Por que está medicando? *</h3><div class="chips grande" id="md-causas"></div></div>
+      <div class="passo" id="md-p3" style="display:none"><h3><span class="n">3</span>Medicamentos aplicados *</h3>
+        <div id="md-lista"></div>
+        <button class="btn sec" onclick="abrirBuscaMed()">＋ Adicionar medicamento</button>
+        <input type="text" id="md-obs" placeholder="Observação (opcional)" style="margin-top:10px" oninput="S.m.obs=this.value;guardarRascunhoMed()">
+      </div>
+      <button class="btn" id="md-fin" onclick="concluirMed()">✔ Finalizar medicação</button>
+      <p class="nota" style="text-align:center">Causa e pelo menos um medicamento com a quantidade.</p>
+    </div>
+    <button class="btn link" onclick="cancelarMed()">Cancelar</button>
+  </section>
+
+  <section class="tela" id="t-medok">
+    <div class="sucesso"><div class="ico">✅</div><h2>Medicação registrada</h2><p id="mok-txt" style="font-size:17px"></p><div id="mok-estado" class="suc-estado"></div></div>
+    <h3>Dados do animal</h3>
+    <div class="card dados" id="mok-dados"></div>
+    <button class="btn" onclick="novaMed()">💉 Medicar outro animal</button>
+    <button class="btn sec" onclick="irPara('t-inicio')">🏠 Voltar ao início</button>
+  </section>
+
+  <!-- ALMOXARIFADO (só no aparelho do administrador) -->
+  <section class="tela" id="t-alm">
+    <h2>📦 Almoxarifado</h2>
+    <div class="abas" id="al-abas"></div>
+    <div id="al-corpo"></div>
+  </section>
+
   <!-- CONSULTAR ANIMAL (só digitação, só leitura) -->
   <section class="tela" id="t-consulta">
     <h2>🔎 Consultar animal</h2>
@@ -363,20 +428,23 @@
 
   <!-- HISTÓRICO DE TRANSFERÊNCIAS -->
   <section class="tela" id="t-hist">
-    <h2>Transferências feitas</h2>
+    <div class="abas" style="grid-template-columns:1fr 1fr">
+      <button id="hs-t" onclick="trocarHist('t')">🔁 Transferências</button><button id="hs-m" onclick="trocarHist('m')">💉 Medicações</button></div>
+    <h2 id="h-tit">Transferências feitas</h2>
     <div class="chips" id="h-periodos"></div>
     <div class="chips" id="h-destinos"></div>
     <div class="kpis" id="h-kpis"></div>
+    <div class="card" id="h-resumo" style="margin-top:10px"></div>
     <div id="h-relatorios" style="display:none">
-      <h3>Relatórios</h3>
+      <h3>Relatórios (só administrador)</h3>
       <div class="export">
-        <button class="btn" onclick="pdfTransf()">📥 Baixar PDF<br><small style="font-weight:500">com fotos</small></button>
-        <button class="btn sec" onclick="baixarTransferir()">📥 Planilha TRANSFERIR<br><small style="font-weight:500">Excel para o sistema</small></button>
+        <button class="btn" onclick="S.histTipo==='m'?pdfMed():pdfTransf()">📥 Baixar PDF<br><small style="font-weight:500">com fotos</small></button>
+        <button class="btn sec" onclick="S.histTipo==='m'?excelMed():baixarTransferir()">📥 Excel<br><small style="font-weight:500" id="h-xls-sub">TRANSFERIR + resumo</small></button>
       </div>
-      <p class="nota">Saem com o período e o destino escolhidos acima.</p>
+      <p class="nota">Saem com o período e o filtro escolhidos acima.</p>
     </div>
     <div id="h-lista"></div>
-    <button class="btn sec" onclick="carregarHist(true)">↻ Atualizar</button>
+    <button class="btn sec" onclick="S.histTipo==='m'?carregarHistMed(true):carregarHist(true)">↻ Atualizar</button>
   </section>
 
   <!-- ENVIOS -->
@@ -393,7 +461,7 @@
 
 <nav>
   <button id="nav-inicio" onclick="irPara('t-inicio')"><span class="ico">🏠</span>Início</button>
-  <button id="nav-hist" onclick="irPara('t-hist')"><span class="ico">📋</span>Transferências</button>
+  <button id="nav-hist" onclick="irPara('t-hist')"><span class="ico">📋</span>Lançamentos</button>
   <button id="nav-envios" onclick="irPara('t-envios')"><span class="ico">🔄</span>Envios</button>
 </nav>
 
@@ -441,7 +509,7 @@ function fecharCapaDepois() { setTimeout(fecharCapa, Math.max(0, 1800 - (Date.no
 
 function mostrar(id) {
   document.querySelectorAll('.tela').forEach(function (t) { t.classList.toggle('ativa', t.id === id); });
-  var nav = { 't-inicio': 'nav-inicio', 't-transf': 'nav-inicio', 't-ok': 'nav-inicio', 't-consulta': 'nav-inicio', 't-hist': 'nav-hist', 't-envios': 'nav-envios' }[id];
+  var nav = { 't-inicio': 'nav-inicio', 't-transf': 'nav-inicio', 't-ok': 'nav-inicio', 't-consulta': 'nav-inicio', 't-med': 'nav-inicio', 't-medok': 'nav-inicio', 't-alm': 'nav-inicio', 't-hist': 'nav-hist', 't-envios': 'nav-envios' }[id];
   document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('ativo', b.id === nav); });
   document.querySelector('nav').style.display = id === 't-entrada' ? 'none' : 'flex';
   $('status').style.display = id === 't-entrada' ? 'none' : 'flex';
@@ -455,6 +523,8 @@ function irPara(id) {
   if (id === 't-hist') carregarHist();
   if (id === 't-transf') desenharTransf();
   if (id === 't-consulta') abrirConsulta();
+  if (id === 't-med') desenharMed();
+  if (id === 't-alm') abrirAlm();
 }
 function aplicarCfg() {
   $('h-sub').textContent = 'Fazenda ' + nomeFazenda() + (S.nome ? ' · ' + S.nome : '');
@@ -479,8 +549,11 @@ async function iniciarApp() {
   S.base = (await CM.kv.get('base')) || null;
   S.t = (await CM.kv.get('rascunho')) || null;
   if (S.t && !('animal' in S.t)) S.t = null; // rascunho do formato antigo
+  S.m = (await CM.kv.get('rascunhoMed')) || null;
+  S.cat = (await CM.kv.get('catalogo')) || [];
+  S.admSenha = (await CM.kv.get('admSenha')) || '';
   if (S.cfg && S.nome && S.base) {
-    await atualizarStatus(); aplicarCfg(); irPara(S.t && S.t.animal ? 't-transf' : 't-inicio'); fecharCapaDepois();
+    await atualizarStatus(); aplicarCfg(); irPara(S.t && S.t.animal ? 't-transf' : (S.m && S.m.animal ? 't-med' : 't-inicio')); fecharCapaDepois();
     conferirBloqueio();
     atualizarDoServidor();
   } else {
@@ -503,6 +576,7 @@ function atualizarDoServidor() {
       S.cfg = cfg; await CM.kv.set('cfg', cfg);
       conferirColaborador();
       await baixarBase();
+      carregarCatalogo();
       aplicarCfg();
     } catch (e) {
       if (!e.rede && /PIN/i.test(e.message)) {
@@ -576,7 +650,7 @@ function conferirColaborador() {
 /* ======================= Versão nova do app ======================= */
 /** Recarrega para usar a versão nova assim que ninguém estiver no meio de um lançamento. */
 function recarregarQuandoPuder() {
-  var ocupado = ($('t-transf').classList.contains('ativa') && S.t && S.t.animal) ||
+  var ocupado = ($('t-transf').classList.contains('ativa') && S.t && S.t.animal) || ($('t-med').classList.contains('ativa') && S.m && S.m.animal) || $('t-alm').classList.contains('ativa') ||
     ($('modal').classList.contains('on') && !S._travado) || $('carregando').classList.contains('on');
   if (!ocupado) { location.reload(); return; }
   setTimeout(recarregarQuandoPuder, 15000);
@@ -666,17 +740,18 @@ setInterval(conferirBloqueio, 20000);
 /* ======================= Menu de atividades ======================= */
 var ATIVIDADES = [
   { id: 'transf', ico: '🔁', tit: 'Transferência / Rejeição', sub: 'Animal → pasto → motivo', pronto: true },
-  { id: 'med', ico: '💉', tit: 'Medicação de animais', sub: 'Vacinas e remédios aplicados', pronto: false },
+  { id: 'med', ico: '💉', tit: 'Medicação de animais', sub: 'Animal → causa → medicamentos', pronto: true },
   { id: 'cons', ico: '🔎', tit: 'Consultar animal', sub: 'Digite o número e veja a baia e os dados', pronto: true },
-  { id: 'alm', ico: '📦', tit: 'Almoxarifado / Estoque', sub: 'Entradas, saídas e estoque', pronto: false }
+  { id: 'alm', ico: '📦', tit: 'Almoxarifado / Estoque', sub: 'Só administrador: estoque, entradas e cadastro', pronto: true }
 ];
 /** Atividades liberadas para quem está usando (coluna "Atividades" da aba Colaboradores; vazio = todas). */
 function atividadesLiberadas() {
   if (S.admin) return ATIVIDADES;
+  var semAlm = ATIVIDADES.filter(function (a) { return a.id !== 'alm'; });
   var c = (S.cfg && S.cfg.colaboradores || []).filter(function (x) { return x.rotulo === S.nome; })[0];
   var t = semAcento(c && c.atividades);
-  if (!t || /todas/.test(t)) return ATIVIDADES;
-  return ATIVIDADES.filter(function (a) {
+  if (!t || /todas/.test(t)) return semAlm;
+  return semAlm.filter(function (a) {
     return a.id === 'cons' || (a.id === 'transf' && /transf|rejei|refug/.test(t)) || (a.id === 'med' && /medic|vacin|remed/.test(t)) || (a.id === 'alm' && /almox|estoq/.test(t));
   });
 }
@@ -692,6 +767,8 @@ function desenharMenu() {
 function abrirAtividade(id) {
   if (id === 'transf') return novaTransf(true);
   if (id === 'cons') return irPara('t-consulta');
+  if (id === 'med') return novaMed(true);
+  if (id === 'alm') return S.admin ? irPara('t-alm') : toast('Só no aparelho do administrador.');
   modal('<h2>' + (id === 'med' ? '💉 Medicação' : '📦 Almoxarifado') + '</h2><p>Essa parte ainda está sendo montada. Em breve aparece aqui.</p>' +
     '<button class="btn" onclick="fecharModal()">Entendi</button>');
 }
@@ -702,6 +779,7 @@ function listaMotivos() { return (S.cfg && S.cfg.motivosTransf && S.cfg.motivosT
 function guardarRascunho() { return CM.kv.set('rascunho', S.t); }
 function novoRascunho() { return { loteId: 'TR' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), animal: null, destino: '', motivo: '', obs: '', inicio: agoraLocal() }; }
 function novaTransf(continuar) {
+  S._alvo = 'tr';
   if (!(continuar && S.t && S.t.animal)) S.t = novoRascunho();
   guardarRascunho(); irPara('t-transf');
   if (!S.t.animal) setTimeout(function () { var i = $('tr-num'); if (i) i.value = ''; }, 0);
@@ -743,6 +821,7 @@ function qualidadeFoto(img) {
 }
 var NITIDEZ_MIN = 12;
 async function fotoAnimal(input) {
+  S._alvo = input.id.indexOf('md') === 0 ? 'md' : 'tr';
   var file = input.files && input.files[0]; input.value = '';
   if (!file) return;
   carregando(true, 'Conferindo a foto…');
@@ -756,7 +835,7 @@ async function fotoAnimal(input) {
       carregando(false);
       S._fotoPendente = { file: file, img: img, foto: foto, mini: mini };
       return modal('<h2>📷 Tire de novo</h2><p>' + problema + ' O número precisa aparecer nítido.</p><img class="prev-foto" src="' + foto + '">' +
-        '<button class="btn" onclick="fecharModal();document.getElementById(\'tr-foto\').click()">📷 Tirar de novo</button>' +
+        '<button class="btn" onclick="fecharModal();document.getElementById(S._alvo+\'-foto\').click()">📷 Tirar de novo</button>' +
         '<button class="btn link" onclick="fecharModal();lerFotoAnimal()">Usar esta mesmo assim</button>');
     }
     S._fotoPendente = { file: file, img: img, foto: foto, mini: mini };
@@ -812,8 +891,9 @@ function htmlDados(d, comBaia) {
   return l.filter(function (x) { return x[1]; }).map(function (x) { return '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>'; }).join('');
 }
 /** Transferência: busca pelo número digitado. */
-function buscarDigitado() {
-  var num = $('tr-num').value.trim(), box = $('tr-achados');
+function buscarDigitado(pref) {
+  pref = pref || 'tr'; S._alvo = pref;
+  var num = $(pref + '-num').value.trim(), box = $(pref + '-achados');
   if (CM.normBrinco(num).length < 3) { box.innerHTML = '<p class="nota">Digite pelo menos 3 números.</p>'; return; }
   var achados = procurarAnimal(num), b = S.base;
   S._achados = achados; S._fotoPendente = null;
@@ -851,23 +931,25 @@ function confirmarAnimal(num) {
     '<div class="linha-busca" style="margin-top:10px"><input type="search" id="conf-num" inputmode="numeric" placeholder="Nº do brinco" value="' + esc(achados.length ? '' : num) + '" onkeydown="if(event.key===\'Enter\')confirmarAnimal(this.value)">' +
     '<button class="btn" onclick="confirmarAnimal(document.getElementById(\'conf-num\').value)">Buscar</button></div>' +
     (!achados.length && num && num.replace(/\D/g, '').length >= 6 ? '<button class="btn sec" onclick="adicionarForaBase(\'' + esc(num.replace(/\D/g, '')) + '\')">Adicionar mesmo assim (não está no ativo)</button>' : '') +
-    '<button class="btn link" onclick="fecharModal();document.getElementById(\'tr-foto\').click()">📷 Tirar outra foto</button>' +
+    '<button class="btn link" onclick="fecharModal();document.getElementById(S._alvo+\'-foto\').click()">📷 Tirar outra foto</button>' +
     '<button class="btn link" onclick="fecharModal();S._fotoPendente=null">Cancelar</button>');
 }
 function adicionarAnimal(i) {
   var r = S._achados[i], b = S.base, f = S._fotoPendente;
   var d = dadosAnimal(r);
-  S.t.animal = { brinco: d.brinco, naBase: true, local: d.baia, categoria: d.categoria, fazenda: d.fazenda, dados: d,
+  var a = { brinco: d.brinco, naBase: true, local: d.baia, categoria: d.categoria, fazenda: d.fazenda, dados: d,
     foto: f ? f.foto : '', hora: agoraLocal() };
-  fimAdicionar();
+  fimAdicionar(a);
 }
 function adicionarForaBase(num) {
   var f = S._fotoPendente;
-  S.t.animal = { brinco: num, naBase: false, local: '', categoria: '', fazenda: '', dados: { brinco: num }, foto: f ? f.foto : '', hora: agoraLocal() };
-  fimAdicionar();
+  fimAdicionar({ brinco: num, naBase: false, local: '', categoria: '', fazenda: '', dados: { brinco: num }, foto: f ? f.foto : '', hora: agoraLocal() });
 }
-function fimAdicionar() {
-  S._fotoPendente = null; fecharModal(); guardarRascunho(); desenharTransf(); window.scrollTo(0, 0);
+function fimAdicionar(a) {
+  S._fotoPendente = null; fecharModal();
+  if (S._alvo === 'md') { S.m.animal = a; guardarRascunhoMed(); desenharMed(); }
+  else { S.t.animal = a; guardarRascunho(); desenharTransf(); }
+  window.scrollTo(0, 0);
 }
 function concluirTransf() {
   var t = S.t;
@@ -926,6 +1008,443 @@ function mostrarConsulta(i) {
   window.scrollTo(0, 0);
 }
 
+/* ======================= Catálogo de medicamentos ======================= */
+async function carregarCatalogo() {
+  if (!online() || !S.pin) return;
+  try { var r = await CM.api('catalogo', { pin: S.pin }, 30000); S.cat = r.itens || []; await CM.kv.set('catalogo', S.cat); } catch (e) {}
+}
+function listaCausas() { return (S.cfg && S.cfg.causasMed && S.cfg.causasMed.length) ? S.cfg.causasMed : ['Rejeição / refugo de cocho', 'Respiratório', 'Casco / manqueira', 'Fratura / trauma', 'Ingestão de corpo estranho', 'Timpanismo', 'Diarreia', 'Acidose / laminite', 'Bicheira / ferida', 'Olho', 'Tristeza parasitária', 'Abscesso', 'Vacinação', 'Outro']; }
+function nomeUn(un, q) { return un === 'dose' ? (Number(q) === 1 ? 'dose' : 'doses') : (un || 'mL'); }
+function numQ(v) { var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? 0 : n; }
+
+/* ======================= Medicação ======================= */
+function novoRascunhoMed() { return { id: 'MD' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), animal: null, causa: '', meds: [], obs: '', inicio: agoraLocal() }; }
+function guardarRascunhoMed() { return CM.kv.set('rascunhoMed', S.m); }
+function novaMed(continuar) {
+  S._alvo = 'md';
+  if (!(continuar && S.m && S.m.animal)) S.m = novoRascunhoMed();
+  guardarRascunhoMed(); irPara('t-med');
+  if (!S.m.animal) setTimeout(function () { var i = $('md-num'); if (i) i.value = ''; }, 0);
+  if (!S.cat || !S.cat.length) carregarCatalogo();
+}
+function desenharMed() {
+  if (!S.m) S.m = novoRascunhoMed();
+  S._alvo = 'md';
+  var a = S.m.animal;
+  $('md-pa').style.display = a ? 'none' : 'block';
+  $('md-pd').style.display = a ? 'block' : 'none';
+  if (!a) { $('md-achados').innerHTML = ''; return; }
+  $('md-brinco').textContent = a.brinco;
+  $('md-local').textContent = a.naBase ? 'Está em: ' + (a.local || 'sem local') : '⚠ Não está no ativo';
+  $('md-causas').innerHTML = listaCausas().map(function (v, i) { return '<button class="chip' + (v === S.m.causa ? ' sel' : '') + '" onclick="escolherCausa(' + i + ')">' + esc(v) + '</button>'; }).join('');
+  $('md-p3').style.display = S.m.causa ? 'block' : 'none';
+  $('md-lista').innerHTML = S.m.meds.length ? S.m.meds.map(function (m, i) {
+    return '<div class="med-linha"><div class="nm"><b>' + esc(m.nome) + '</b><small>' + esc(m.pend ? 'Novo: o administrador cadastra depois' : (m.principio || m.categoria || '')) + '</small></div>' +
+      '<input inputmode="decimal" aria-label="Quantidade de ' + esc(m.nome) + '" value="' + esc(m.qtd) + '" placeholder="0" oninput="S.m.meds[' + i + '].qtd=this.value;guardarRascunhoMed();conferirMed()">' +
+      '<span class="un">' + esc(nomeUn(m.un, m.qtd)) + '</span><button class="x" aria-label="Tirar" onclick="tirarMed(' + i + ')">✖</button></div>';
+  }).join('') : '<p class="nota" style="margin:0 0 6px">Nenhum medicamento ainda. Toque em "Adicionar medicamento".</p>';
+  $('md-obs').value = S.m.obs || '';
+  conferirMed();
+}
+function conferirMed() {
+  var ok = S.m && S.m.animal && S.m.causa && S.m.meds.length && S.m.meds.every(function (m) { return numQ(m.qtd) > 0; });
+  $('md-fin').disabled = !ok;
+}
+function escolherCausa(i) { S.m.causa = listaCausas()[i]; guardarRascunhoMed(); desenharMed(); }
+function trocarAnimalMed() { S.m.animal = null; guardarRascunhoMed(); desenharMed(); $('md-num').value = ''; }
+function tirarMed(i) { S.m.meds.splice(i, 1); guardarRascunhoMed(); desenharMed(); }
+function cancelarMed() { S.m = null; CM.kv.set('rascunhoMed', null); irPara('t-inicio'); }
+
+/* busca de medicamento */
+function abrirBuscaMed() {
+  modal('<h2>Escolher medicamento</h2><input type="search" id="bm-q" placeholder="Nome ou princípio ativo" oninput="desenharBuscaMed()" autocomplete="off">' +
+    '<div id="bm-res" style="max-height:52vh;overflow-y:auto;margin-top:6px"></div>' +
+    '<button class="btn link" onclick="fecharModal()">Fechar</button>');
+  desenharBuscaMed();
+  setTimeout(function () { var q = $('bm-q'); if (q) q.focus(); }, 200);
+}
+async function desenharBuscaMed() {
+  var q = semAcento(($('bm-q') || {}).value || '').trim(), cat = S.cat || [], box = $('bm-res');
+  var usados = (await CM.kv.get('medUsados')) || {};
+  var lista;
+  if (!q) {
+    lista = cat.slice().sort(function (a, b) { return (usados[b.id] || 0) - (usados[a.id] || 0) || (a.nome < b.nome ? -1 : 1); })
+      .filter(function (c) { return usados[c.id]; }).slice(0, 8);
+    if (lista.length < 8) lista = lista.concat(cat.filter(function (c) { return c.categoria === 'Vacina' && !usados[c.id]; }).slice(0, 8 - lista.length));
+  } else {
+    var partes = q.split(/\s+/);
+    lista = cat.filter(function (c) { var t = semAcento(c.nome + ' ' + c.principio + ' ' + c.empresa + ' ' + c.categoria); return partes.every(function (p) { return t.indexOf(p) >= 0; }); }).slice(0, 40);
+  }
+  if (!box) return;
+  var orig = ($('bm-q') || {}).value || '';
+  box.innerHTML = (!q ? '<div class="nota" style="margin:4px 0">' + (Object.keys(usados).length ? 'Mais usados neste aparelho' : 'Digite o nome. Ex.: "draxxin", "florfenicol", "raiva"') + '</div>' : '') +
+    lista.map(function (c) {
+      return '<button class="res-med" onclick="addMed(\'' + esc(c.id) + '\')"><b>' + esc(c.nome) + '</b><small>' + esc([c.principio, c.empresa].filter(String).join(' · ')) + ' · em ' + esc(c.un === 'dose' ? 'doses' : c.un) + '</small></button>';
+    }).join('') +
+    (q && !lista.length ? '<p class="nota">Nenhum medicamento com esse nome no cadastro.</p>' : '') +
+    (q ? '<button class="btn sec" style="margin-top:10px" onclick="addMedNovo()">Não achei: lançar "' + esc(orig.trim()) + '" como novo</button>' +
+      '<p class="nota">O lançamento vale normalmente e o administrador cadastra depois.</p>' : '') +
+    (!cat.length ? '<div class="aviso">A lista de medicamentos ainda não foi baixada. Abra o app com internet uma vez.</div>' : '');
+}
+async function addMed(id) {
+  var c = (S.cat || []).filter(function (x) { return x.id === id; })[0]; if (!c) return;
+  if (S.m.meds.some(function (m) { return m.id === id; })) { fecharModal(); return toast(c.nome + ' já está na lista.'); }
+  S.m.meds.push({ id: c.id, nome: c.nome, un: c.un || 'mL', principio: c.principio, categoria: c.categoria, qtd: c.un === 'dose' ? '1' : '' });
+  var u = (await CM.kv.get('medUsados')) || {}; u[c.id] = (u[c.id] || 0) + 1; CM.kv.set('medUsados', u);
+  fecharModal(); guardarRascunhoMed(); desenharMed();
+  setTimeout(function () { var ins = document.querySelectorAll('#md-lista input'); var last = ins[ins.length - 1]; if (last && !last.value) last.focus(); }, 150);
+}
+function addMedNovo() {
+  var nome = (($('bm-q') || {}).value || '').trim(); if (!nome) return;
+  S.m.meds.push({ id: '', nome: nome, un: 'mL', pend: true, qtd: '' });
+  fecharModal(); guardarRascunhoMed(); desenharMed();
+}
+function concluirMed() {
+  var m = S.m;
+  if (!m.animal) return toast('Escolha o animal (passo 1).', 4000);
+  if (!m.causa) return toast('Escolha a causa (passo 2).', 4000);
+  if (!m.meds.length) return toast('Adicione pelo menos um medicamento.', 4000);
+  if (m.meds.some(function (x) { return numQ(x.qtd) <= 0; })) return toast('Coloque a quantidade de cada medicamento.', 4000);
+  gravarMed();
+}
+async function gravarMed() {
+  var m = S.m, a = m.animal, dia = hojeISO();
+  carregando(true, 'Guardando…');
+  try {
+    await CM.fila.add({ idLocal: m.id, acao: 'registrarMedicacao', criadoEm: a.hora || agoraLocal(), data: dia, brinco: a.brinco, localAtual: a.local,
+      naBase: a.naBase, causa: m.causa, observacao: m.obs || '', colaborador: S.nome, fotoBase64: a.foto ? a.foto.split(',')[1] : '',
+      itens: m.meds.map(function (x) { return { id: x.id, nome: x.nome, qtd: numQ(x.qtd), un: x.un }; }) });
+    S.m = null; await CM.kv.set('rascunhoMed', null);
+    carregando(false);
+    $('mok-txt').innerHTML = '<b>' + esc(a.brinco) + '</b><br><span style="font-size:15px">Causa: ' + esc(m.causa) + '</span><br>' +
+      m.meds.map(function (x) { return esc(x.nome) + ' <b>' + esc(String(numQ(x.qtd)).replace('.', ',')) + ' ' + esc(nomeUn(x.un, numQ(x.qtd))) + '</b>'; }).join('<br>');
+    $('mok-dados').innerHTML = a.naBase ? htmlDados(a.dados, true) : '<span>SISBOV</span><b>' + esc(a.brinco) + '</b><span>Situação</span><b>Não está no ativo</b>';
+    $('mok-estado').textContent = online() ? 'Enviando para a planilha…' : '📴 Sem internet: ficou guardado no aparelho e vai sozinho quando a conexão voltar.';
+    mostrar('t-medok'); S.histM = null;
+    pedirSyncEmSegundoPlano();
+    var r = await sincronizar(false);
+    if (r && r.enviados && !r.restantes) $('mok-estado').textContent = '✅ Enviado para a planilha.';
+    else if (online() && r && r.restantes) $('mok-estado').textContent = 'Ainda enviando (' + r.restantes + ' na fila). Pode continuar usando.';
+    if (m.meds.some(function (x) { return x.pend; })) carregarCatalogo();
+  } catch (e) { carregando(false); toast('Não consegui guardar: ' + e.message, 6000); }
+}
+
+/* ======================= Histórico de medicações ======================= */
+function trocarHist(t) { S.histTipo = t; carregarHist(false); }
+async function carregarHistMed(forcar) {
+  desenharHistMed();
+  if (S.histM && !forcar) return;
+  if (!online()) { if (forcar) toast('Sem internet. Mostrando o que está no aparelho.'); S.histM = S.histM || (await CM.kv.get('histMed')) || null; desenharHistMed(); return; }
+  try { S.histM = await CM.api('medicacoes', { pin: S.pin }, 45000); await CM.kv.set('histMed', S.histM); }
+  catch (e) { S.histM = (await CM.kv.get('histMed')) || null; if (!e.rede) toast(e.message, 5000); }
+  desenharHistMed();
+}
+function filtradosMed() {
+  var iv = intervalo(S.periodo);
+  return ((S.histM && S.histM.registros) || []).filter(function (r) { return r.data >= iv[0] && r.data <= iv[1] && (!S.causaF || r.causa === S.causaF); });
+}
+/** "Draxxin 8 mL; Vacina Raiva 1 dose" -> [{nome, q, un}] */
+function partesMeds(txt) {
+  return String(txt || '').split(/;\s*/).filter(String).map(function (p) {
+    var m = p.match(/^(.*)\s([\d.,]+)\s(\S+)$/); return m ? { nome: m[1], q: numQ(m[2]), un: m[3] } : { nome: p, q: 0, un: '' };
+  });
+}
+async function desenharHistMed() {
+  $('h-tit').textContent = 'Medicações feitas';
+  $('h-periodos').innerHTML = PERIODOS.map(function (p) { return '<button class="chip' + (S.periodo === p[0] ? ' sel' : '') + '" onclick="S.periodo=\'' + p[0] + '\';desenharHistMed()">' + p[1] + '</button>'; }).join('');
+  var causas = [''].concat(listaCausas());
+  $('h-destinos').innerHTML = causas.map(function (d) { return '<button class="chip' + ((S.causaF || '') === d ? ' sel' : '') + '" onclick="S.causaF=\'' + esc(d) + '\';desenharHistMed()">' + (d ? esc(d) : 'Todas as causas') + '</button>'; }).join('');
+  $('h-relatorios').style.display = S.admin ? 'block' : 'none';
+  $('h-xls-sub').textContent = 'lista + resumo';
+  var l = filtradosMed(), porMed = {};
+  l.forEach(function (r) { partesMeds(r.meds).forEach(function (p) { var k = p.nome + ' (' + (p.un === 'dose' || p.un === 'doses' ? 'doses' : p.un) + ')'; porMed[k] = (porMed[k] || 0) + p.q; }); });
+  var medCont = Object.keys(porMed).map(function (k) { return [k, Math.round(porMed[k] * 10) / 10]; }).sort(function (a, b) { return b[1] - a[1]; });
+  var totMl = l.reduce(function (t, r) { return t + (r.totMl || 0); }, 0);
+  $('h-kpis').innerHTML = '<div class="kpi"><div class="v">' + l.length + '</div><div class="r">Animais medicados</div></div>' +
+    '<div class="kpi"><div class="v">' + Math.round(totMl).toLocaleString('pt-BR') + '</div><div class="r">mL aplicados</div></div>';
+  $('h-resumo').innerHTML = l.length ? barrasResumo('Por causa', contar(l, 'causa')) + barrasResumo('Medicamentos (quantidade total)', medCont.slice(0, 12)) +
+    barrasResumo('Por colaborador', contar(l, 'colaborador')) : '<div class="nota" style="margin:0">Nenhuma medicação no período.</div>';
+  var pend = (await CM.fila.todos()).filter(function (it) { return it.acao === 'registrarMedicacao'; });
+  var pendHtml = pend.map(function (it) {
+    return '<div class="lote"><div class="l1"><span>' + esc(it.brinco) + '</span><span>' + esc(it.causa) + '</span></div><div class="l2"><span class="pend">⏳ aguardando envio</span> · ' +
+      esc((it.itens || []).map(function (x) { return x.nome + ' ' + x.qtd + ' ' + nomeUn(x.un, x.qtd); }).join(', ')) + '</div></div>';
+  }).join('');
+  S._medL = l.slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+  $('h-lista').innerHTML = pendHtml + (S._medL.length ? S._medL.map(function (r) {
+    return '<div class="lote"><div class="l1"><span>' + esc(r.sisbov) + '</span><span>' + esc(r.causa) + '</span></div>' +
+      '<div class="l2">' + fmtBR(r.data) + ' · ' + esc(r.meds) + ' · ' + esc(r.colaborador) + '</div></div>';
+  }).join('') : (S.histM ? '<div class="vazio">Nenhuma medicação no período.</div>' : '<div class="vazio">Carregando…</div>'));
+}
+function nomeArqMed(ext) { var iv = intervalo(S.periodo); return 'Medicacoes_' + (S.causaF ? S.causaF.replace(/[^A-Za-zÀ-ú0-9]+/g, '_') + '_' : '') + iv[0] + '_a_' + iv[1] + '.' + ext; }
+async function excelMed() {
+  var l = filtradosMed(); if (!l.length) return toast('Nenhuma medicação no período escolhido.');
+  carregando(true, 'Montando a planilha…');
+  try {
+    await carregarScript(LIB + 'xlsx.full.min.js');
+    var wb = XLSX.utils.book_new(), iv = intervalo(S.periodo);
+    var d = [['Data', 'SISBOV', 'Local', 'Causa', 'Medicamentos', 'Total mL', 'Total doses', 'Observação', 'Lançado por', 'Foto']].concat(l.map(function (r) {
+      return [fmtBR(r.data), String(r.sisbov), r.local, r.causa, r.meds, r.totMl, r.totDs, r.obs, r.colaborador, r.foto]; }));
+    var ws = XLSX.utils.aoa_to_sheet(d); ws['!cols'] = [12, 18, 18, 22, 44, 9, 10, 24, 22, 40].map(function (w) { return { wch: w }; });
+    l.forEach(function (r, i) { var c = ws[XLSX.utils.encode_cell({ r: i + 1, c: 1 })]; if (c) { c.t = 's'; c.v = String(r.sisbov); } });
+    ws['!autofilter'] = { ref: 'A1:J' + d.length };
+    XLSX.utils.book_append_sheet(wb, ws, 'Medicações');
+    var pm = [['Data', 'SISBOV', 'Causa', 'Medicamento', 'Quantidade', 'Unidade', 'Lançado por']];
+    l.forEach(function (r) { partesMeds(r.meds).forEach(function (p) { pm.push([fmtBR(r.data), String(r.sisbov), r.causa, p.nome, p.q, p.un, r.colaborador]); }); });
+    var ws3 = XLSX.utils.aoa_to_sheet(pm); ws3['!cols'] = [12, 18, 22, 26, 11, 8, 22].map(function (w) { return { wch: w }; });
+    XLSX.utils.book_append_sheet(wb, ws3, 'Por medicamento');
+    var porMed = {}; l.forEach(function (r) { partesMeds(r.meds).forEach(function (p) { var k = p.nome + ' (' + p.un + ')'; porMed[k] = (porMed[k] || 0) + p.q; }); });
+    XLSX.utils.book_append_sheet(wb, abaResumo(XLSX, 'Medicações', iv, l.length, [['Causa', contar(l, 'causa')], ['Colaborador', contar(l, 'colaborador')],
+      ['Medicamento (quantidade total)', Object.keys(porMed).map(function (k) { return [k, porMed[k]]; }).sort(function (a, b) { return b[1] - a[1]; })]]), 'Resumo');
+    var out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    baixarArquivo(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nomeArqMed('xlsx'));
+    carregando(false);
+  } catch (e) { carregando(false); toast('Não consegui montar a planilha: ' + e.message, 5000); }
+}
+async function pdfMed() {
+  var l = filtradosMed(); if (!l.length) return toast('Nenhuma medicação no período escolhido.');
+  var porMed = {}; l.forEach(function (r) { partesMeds(r.meds).forEach(function (p) { porMed[p.nome] = (porMed[p.nome] || 0) + 1; }); });
+  try {
+    await gerarPdf({
+      tipo: 'MEDICAÇÕES', frase: ['animal medicado', 'animais medicados'], l: l, iv: intervalo(S.periodo), filtro: S.causaF, acaoFotos: 'fotosMed',
+      resumos: [['Causa', contar(l, 'causa')], ['Medicamento (animais)', Object.keys(porMed).map(function (k) { return [k, porMed[k]]; }).sort(function (a, b) { return b[1] - a[1]; })], ['Colaborador', contar(l, 'colaborador')]],
+      colunas: [['Data', 13, function (r) { return fmtBR(r.data); }], ['SISBOV', 21, function (r) { return r.sisbov; }], ['Local', 16, function (r) { return r.local || '-'; }],
+        ['Causa', 18, function (r) { return r.causa; }], ['Medicamentos', 40, function (r) { return r.meds; }], ['Por', 14, function (r) { return r.colaborador; }]],
+      ficha: function (r) { return [String(r.sisbov), r.causa + ' · ' + (r.local || '-'), fmtBR(r.data) + ' · ' + r.meds]; },
+      nomeArquivo: nomeArqMed('pdf')
+    });
+  } catch (e) { carregando(false); toast('Não consegui montar o PDF: ' + e.message, 6000); }
+}
+
+/* ======================= Almoxarifado (administrador) ======================= */
+var ABAS_ALM = [['est', '📦 Estoque'], ['ent', '⬇ Entrada'], ['cad', '＋ Cadastro']];
+function admApi(acao, dados, tempo) {
+  if (!S.admSenha) return Promise.reject(new Error('Entre de novo como administrador (aba Envios) para usar o almoxarifado.'));
+  return CM.api(acao, Object.assign({ senha: S.admSenha }, dados || {}), tempo || 60000);
+}
+function abrirAlm() { S.almAba = S.almAba || 'est'; desenharAlm(); if (S.almAba === 'est') carregarEstoque(); }
+function almAba(a) { S.almAba = a; desenharAlm(); if (a === 'est') carregarEstoque(); }
+function desenharAlm() {
+  $('al-abas').innerHTML = ABAS_ALM.map(function (a) { return '<button class="' + (S.almAba === a[0] ? 'sel' : '') + '" onclick="almAba(\'' + a[0] + '\')">' + a[1] + '</button>'; }).join('');
+  if (S.almAba === 'est') return desenharEstoque();
+  if (S.almAba === 'ent') return desenharEntrada();
+  return desenharCadastro();
+}
+async function carregarEstoque() {
+  if (!online()) { toast('O estoque precisa de internet.', 4000); return; }
+  carregando(true, 'Buscando o estoque…');
+  try { S.estoque = (await admApi('estoque')).itens || []; carregando(false); desenharEstoque(); }
+  catch (e) { carregando(false); $('al-corpo').innerHTML = '<div class="aviso">' + esc(e.message) + '</div>'; }
+}
+function fmtQ(v, un) { return (Math.round(v * 10) / 10).toLocaleString('pt-BR') + ' ' + nomeUn(un, v); }
+function corSaldo(i) { return i.saldo < 0 || (i.saldo === 0 && i.uso30) ? 'neg-c' : (i.min && i.saldo < i.min ? 'baixo-c' : 'ok-c'); }
+function linhaEst(i) {
+  var fr = i.frasco && i.saldo > 0 ? '≈ ' + Math.floor(i.saldo / i.frasco) + ' fr. de ' + i.frasco : (i.situacao === 'PENDENTE' ? 'sem cadastro' : '');
+  return '<button class="est" onclick="editarItem(\'' + esc(i.id) + '\')"><span class="nm"><b>' + esc(i.nome) + '</b><small>' +
+    esc([i.categoria, i.empresa].filter(String).join(' · ') || '—') + (i.uso30 ? ' · usou ' + fmtQ(i.uso30, i.un) + ' em 30 dias' : '') + '</small></span>' +
+    '<span class="sd ' + corSaldo(i) + '">' + fmtQ(i.saldo, i.un) + '<small>' + esc(fr) + '</small></span></button>';
+}
+function desenharEstoque() {
+  var l = S.estoque;
+  if (!l) { $('al-corpo').innerHTML = '<div class="vazio">Carregando…</div>'; return; }
+  var neg = l.filter(function (i) { return i.saldo < 0; }), pend = l.filter(function (i) { return i.situacao === 'PENDENTE'; });
+  var baixo = l.filter(function (i) { return i.min && i.saldo >= 0 && i.saldo < i.min; });
+  var q = semAcento(S.almQ || ''), so = S.almSo || 'mov';
+  var vis = l.filter(function (i) {
+    if (q && semAcento(i.nome + ' ' + i.principio + ' ' + i.empresa + ' ' + i.categoria).indexOf(q) < 0) return false;
+    if (q || so === 'todos') return true;
+    return i.saldo !== 0 || i.uso30 || i.situacao === 'PENDENTE';
+  }).sort(function (a, b) { return (a.saldo < 0 ? 0 : 1) - (b.saldo < 0 ? 0 : 1) || (a.nome < b.nome ? -1 : 1); });
+  $('al-corpo').innerHTML =
+    (neg.length ? '<div class="card" style="border-color:#f3b8b2"><h3 style="margin-top:0;color:#b42318">🔴 Medicamentos sem saldo (' + neg.length + ')</h3><p class="nota" style="margin-top:0">Usados no campo sem ter no estoque. A próxima entrada desconta sozinha.</p>' + neg.map(linhaEst).join('') + '</div>' : '') +
+    (pend.length ? '<div class="card" style="margin-top:10px"><h3 style="margin-top:0">🟠 Novos, sem cadastro (' + pend.length + ')</h3><p class="nota" style="margin-top:0">Lançados pelo "Não achei". Toque para completar o cadastro.</p>' + pend.map(linhaEst).join('') + '</div>' : '') +
+    (baixo.length ? '<div class="card" style="margin-top:10px"><h3 style="margin-top:0;color:#b54708">🟡 Abaixo do mínimo (' + baixo.length + ')</h3>' + baixo.map(linhaEst).join('') + '</div>' : '') +
+    '<h3>Todos os itens</h3><input type="search" placeholder="Procurar item" value="' + esc(S.almQ || '') + '" oninput="S.almQ=this.value;desenharEstoque();var e=document.querySelector(\'#al-corpo input\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">' +
+    '<div class="chips" style="margin-top:8px"><button class="chip' + (so === 'mov' ? ' sel' : '') + '" onclick="S.almSo=\'mov\';desenharEstoque()">Com saldo ou uso</button><button class="chip' + (so === 'todos' ? ' sel' : '') + '" onclick="S.almSo=\'todos\';desenharEstoque()">Todos (' + l.length + ')</button></div>' +
+    (vis.length ? vis.map(linhaEst).join('') : '<div class="vazio">' + (q ? 'Nada com esse nome.' : 'Nenhum item com saldo ainda. Lance as entradas na aba ⬇ Entrada.') + '</div>') +
+    '<button class="btn sec" onclick="carregarEstoque()">↻ Atualizar estoque</button>';
+}
+
+/* --- cadastro de item --- */
+function formItem(it) {
+  it = it || {};
+  return '<label>Nome do produto *</label><input id="fi-nome" value="' + esc(it.nome || '') + '" placeholder="Ex.: Draxxin">' +
+    '<div class="duas"><div><label>Empresa</label><input id="fi-emp" value="' + esc(it.empresa || '') + '"></div><div><label>Categoria</label><input id="fi-cat" list="fi-cats" value="' + esc(it.categoria || '') + '"></div></div>' +
+    '<datalist id="fi-cats">' + ['Antibiótico', 'Anti-inflamatório', 'Antibiótico + anti-inflamatório', 'Endectocida', 'Vermífugo', 'Vacina', 'Vitamina injetável', 'Suplemento', 'Hormônio', 'Carrapaticida', 'Spray / tópico', 'Material'].map(function (c) { return '<option value="' + c + '">'; }).join('') + '</datalist>' +
+    '<label>Princípio ativo</label><input id="fi-pri" value="' + esc(it.principio || '') + '">' +
+    '<div class="duas"><div><label>Controla em</label><select id="fi-un">' + [['mL', 'mL'], ['dose', 'doses'], ['un', 'unidades']].map(function (u) { return '<option value="' + u[0] + '"' + ((it.un || 'mL') === u[0] ? ' selected' : '') + '>' + u[1] + '</option>'; }).join('') + '</select></div>' +
+    '<div><label>Frasco padrão</label><input id="fi-fr" inputmode="decimal" value="' + esc(it.frasco || '') + '" placeholder="Ex.: 100"></div></div>' +
+    '<label>Tamanhos de frasco que existem</label><input id="fi-tam" value="' + esc(it.tamanhos || '') + '" placeholder="Ex.: 50 / 100 / 250">' +
+    '<div class="duas"><div><label>Estoque mínimo</label><input id="fi-min" inputmode="decimal" value="' + esc(it.min || '') + '" placeholder="Ex.: 200"></div>' +
+    '<div><label>Carência (dias)</label><input id="fi-car" inputmode="numeric" value="' + esc(it.carencia || '') + '" placeholder="Da bula"></div></div>';
+}
+function lerFormItem() {
+  return { nome: $('fi-nome').value.trim(), empresa: $('fi-emp').value.trim(), categoria: $('fi-cat').value.trim(), principio: $('fi-pri').value.trim(),
+    un: $('fi-un').value, frasco: $('fi-fr').value.trim(), tamanhos: $('fi-tam').value.trim(), min: $('fi-min').value.trim(), carencia: $('fi-car').value.trim(), colaborador: S.nome };
+}
+function desenharCadastro() {
+  $('al-corpo').innerHTML = '<div class="card"><h3 style="margin-top:0">📷 Cadastrar pela foto da nota fiscal</h3>' +
+    '<p class="nota" style="margin-top:0">Tire a foto da nota. O app lê os produtos, mostra os que já estão cadastrados e deixa cadastrar os novos. Depois lança a entrada de todos de uma vez.</p>' +
+    '<button class="btn" onclick="document.getElementById(\'nf-foto\').click()">📷 Foto da nota</button>' +
+    '<input type="file" id="nf-foto" accept="image/*" capture="environment" style="display:none" onchange="fotoNota(this)">' +
+    '<button class="btn sec" onclick="document.getElementById(\'nf-gal\').click()">🖼️ Nota da galeria</button>' +
+    '<input type="file" id="nf-gal" accept="image/*" style="display:none" onchange="fotoNota(this)"></div>' +
+    '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">✍ Cadastrar à mão</h3>' + formItem({}) +
+    '<button class="btn" onclick="salvarNovoItem()">Salvar item</button></div>';
+}
+async function salvarNovoItem() {
+  var it = lerFormItem(); if (!it.nome) return toast('Coloque o nome do produto.');
+  carregando(true, 'Salvando…');
+  try { await admApi('salvarItem', { item: it }); carregando(false); toast('✔ ' + it.nome + ' cadastrado.'); S.estoque = null; carregarCatalogo(); desenharCadastro(); }
+  catch (e) { carregando(false); toast(e.message, 5000); }
+}
+function editarItem(id) {
+  var it = (S.estoque || []).filter(function (x) { return x.id === id; })[0]; if (!it) return;
+  modal('<h2>' + esc(it.nome) + '</h2><p class="nota" style="margin-top:0">Saldo: <b class="' + corSaldo(it) + '">' + fmtQ(it.saldo, it.un) + '</b>' +
+    (it.ultimaEntrada ? ' · última entrada ' + esc(it.ultimaEntrada) : '') + (it.lotes && it.lotes.length ? '<br>Lotes: ' + esc(it.lotes.map(function (l) { return (l.lote || 's/ lote') + ' (val. ' + l.validade + ')'; }).join(', ')) : '') + '</p>' +
+    formItem(it) + '<label><input type="checkbox" id="fi-inat" style="width:auto;margin-right:8px">Não usar mais (some da lista do campo)</label>' +
+    '<button class="btn" onclick="salvarEdicao(\'' + esc(id) + '\')">Salvar</button>' +
+    '<button class="btn sec" onclick="fecharModal();S.entItem=\'' + esc(id) + '\';almAba(\'ent\')">⬇ Lançar entrada deste item</button>' +
+    '<button class="btn link" onclick="fecharModal()">Fechar</button>');
+}
+async function salvarEdicao(id) {
+  var it = lerFormItem(); it.id = id; it.situacao = $('fi-inat').checked ? 'INATIVO' : 'ATIVO';
+  if (!it.nome) return toast('Coloque o nome do produto.');
+  carregando(true, 'Salvando…');
+  try { await admApi('salvarItem', { item: it }); carregando(false); fecharModal(); toast('✔ Salvo.'); carregarCatalogo(); carregarEstoque(); }
+  catch (e) { carregando(false); toast(e.message, 5000); }
+}
+
+/* --- entrada de compra --- */
+function tamanhosDe(it) { var t = String(it.tamanhos || '').match(/\d+([.,]\d+)?/g) || []; if (it.frasco && t.indexOf(String(it.frasco)) < 0) t.unshift(String(it.frasco)); return t.slice(0, 6); }
+function desenharEntrada() {
+  var it = (S.cat || []).filter(function (x) { return x.id === S.entItem; })[0] || (S.estoque || []).filter(function (x) { return x.id === S.entItem; })[0];
+  var full = it ? ((S.estoque || []).filter(function (x) { return x.id === it.id; })[0] || it) : null;
+  $('al-corpo').innerHTML = '<div class="card"><h3 style="margin-top:0">⬇ Entrada de compra</h3>' +
+    '<label>Item *</label>' + (it ? '<div class="med-linha" style="margin-top:4px"><div class="nm"><b>' + esc(it.nome) + '</b><small>em ' + esc(it.un === 'dose' ? 'doses' : it.un) + '</small></div><button class="btn sec mini" onclick="escolherItemEntrada()">Trocar</button></div>'
+      : '<button class="btn sec" onclick="escolherItemEntrada()">Escolher o item</button>') +
+    (it ? '<label>Tamanho do frasco *</label><div class="chips" id="en-tams">' + tamanhosDe(full).map(function (t) { return '<button class="chip' + (String(S.entTam) === t ? ' sel' : '') + '" onclick="S.entTam=\'' + t + '\';desenharEntrada()">' + t + ' ' + esc(it.un === 'dose' ? 'ds' : it.un) + '</button>'; }).join('') + '</div>' +
+      '<input id="en-tam" inputmode="decimal" placeholder="Outro tamanho" value="' + esc(S.entTam || '') + '" oninput="S.entTam=this.value;totEntrada()">' +
+      '<label>Quantos frascos? *</label><input id="en-fr" inputmode="numeric" placeholder="0" value="' + esc(S.entFr || '') + '" oninput="S.entFr=this.value;totEntrada()" style="font-size:22px;font-weight:800">' +
+      '<p class="nota" id="en-tot"></p>' +
+      '<div class="duas"><div><label>Lote</label><input id="en-lote" placeholder="Ex.: 024/26"></div><div><label>Validade</label><input id="en-val" placeholder="MM/AAAA"></div></div>' +
+      '<div class="duas"><div><label>Nota fiscal</label><input id="en-nf" inputmode="numeric"></div><div><label>Fornecedor</label><input id="en-forn"></div></div>' +
+      '<button class="btn sec" onclick="document.getElementById(\'en-foto\').click()">📷 Foto da nota (opcional)</button><input type="file" id="en-foto" accept="image/*" capture="environment" style="display:none" onchange="fotoEntrada(this)"><div id="en-foto-ok" class="nota"></div>' +
+      '<button class="btn" onclick="salvarEntrada()">✔ Salvar entrada</button>' : '') + '</div>';
+  totEntrada();
+}
+function totEntrada() {
+  var it = (S.cat || []).filter(function (x) { return x.id === S.entItem; })[0], box = $('en-tot'); if (!it || !box) return;
+  var t = numQ(S.entTam) * numQ(S.entFr);
+  var full = (S.estoque || []).filter(function (x) { return x.id === it.id; })[0];
+  box.innerHTML = t ? 'Total: <b>' + fmtQ(t, it.un) + '</b>' + (full && full.saldo < 0 ? '<br>O saldo está em ' + fmtQ(full.saldo, it.un) + ': fica <b>' + fmtQ(full.saldo + t, it.un) + '</b> depois desta entrada.' : '') : '';
+}
+function escolherItemEntrada() {
+  modal('<h2>Qual item entrou?</h2><input type="search" id="ei-q" placeholder="Nome do produto" oninput="listaItemEntrada()" autocomplete="off"><div id="ei-res" style="max-height:55vh;overflow-y:auto"></div>' +
+    '<button class="btn link" onclick="fecharModal();almAba(\'cad\')">Não está na lista: cadastrar</button><button class="btn link" onclick="fecharModal()">Fechar</button>');
+  listaItemEntrada(); setTimeout(function () { $('ei-q').focus(); }, 200);
+}
+function listaItemEntrada() {
+  var q = semAcento($('ei-q').value).trim(), partes = q.split(/\s+/);
+  var l = (S.cat || []).filter(function (c) { var t = semAcento(c.nome + ' ' + c.principio + ' ' + c.empresa); return !q || partes.every(function (p) { return t.indexOf(p) >= 0; }); }).slice(0, 40);
+  $('ei-res').innerHTML = l.map(function (c) { return '<button class="res-med" onclick="fecharModal();S.entItem=\'' + esc(c.id) + '\';S.entTam=\'' + esc(c.frasco || '') + '\';S.entFr=\'\';desenharEntrada()"><b>' + esc(c.nome) + '</b><small>' + esc([c.principio, c.empresa].filter(String).join(' · ')) + '</small></button>'; }).join('') || '<p class="nota">Nada com esse nome.</p>';
+}
+async function fotoEntrada(input) {
+  var file = input.files && input.files[0]; input.value = ''; if (!file) return;
+  try { var img = await arquivoParaImagem(file); S.entFoto = canvasDe(img, 1600, false).toDataURL('image/jpeg', 0.8); $('en-foto-ok').textContent = '✔ Foto da nota anexada.'; } catch (e) { toast('Não consegui abrir a foto.'); }
+}
+async function salvarEntrada() {
+  var it = (S.cat || []).filter(function (x) { return x.id === S.entItem; })[0];
+  if (!it) return toast('Escolha o item.');
+  if (numQ(S.entTam) <= 0) return toast('Coloque o tamanho do frasco.');
+  if (numQ(S.entFr) <= 0) return toast('Coloque quantos frascos.');
+  if (!online()) return toast('A entrada precisa de internet.', 4000);
+  carregando(true, 'Salvando a entrada…');
+  try {
+    await admApi('entradaEstoque', { dados: { idLocal: 'EN' + Date.now().toString(36).toUpperCase(), nf: $('en-nf').value.trim(), fornecedor: $('en-forn').value.trim(), colaborador: S.nome,
+      fotoBase64: S.entFoto ? S.entFoto.split(',')[1] : '', linhas: [{ itemId: it.id, frascos: numQ(S.entFr), tamanho: numQ(S.entTam), lote: $('en-lote').value.trim(), validade: $('en-val').value.trim() }] } }, 90000);
+    carregando(false); toast('✔ Entrada de ' + it.nome + ' salva.');
+    S.entItem = null; S.entFr = ''; S.entTam = ''; S.entFoto = null; S.almAba = 'est'; abrirAlm();
+  } catch (e) { carregando(false); toast(e.message, 6000); }
+}
+
+/* --- cadastro / entrada pela foto da nota --- */
+async function fotoNota(input) {
+  var file = input.files && input.files[0]; input.value = ''; if (!file) return;
+  if (!online()) return toast('A leitura da nota precisa de internet.', 4000);
+  carregando(true, 'Lendo a nota… (pode levar uns segundos)');
+  try {
+    var img = await arquivoParaImagem(file), foto = canvasDe(img, 2000, false).toDataURL('image/jpeg', 0.85);
+    var r = await admApi('lerNota', { fotoBase64: foto.split(',')[1] }, 120000);
+    carregando(false);
+    S.nota = { foto: foto, texto: r.texto || '', nf: r.nf || '', linhas: (r.achados || []).map(function (a) { return { itemId: a.itemId, nome: a.nome, un: a.un, linha: a.linha, tamanho: a.tamanho || a.frasco || '', frascos: '' }; }) };
+    desenharNota();
+  } catch (e) { carregando(false); toast(e.message, 8000); }
+}
+function desenharNota() {
+  var n = S.nota, usados = {}; n.linhas.forEach(function (l) { usados[semAcento(l.linha)] = 1; });
+  var outras = n.texto.split('\n').filter(function (t) { return t.length > 6 && /[a-zA-Z]{4}/.test(t) && !usados[semAcento(t)]; }).slice(0, 60);
+  $('al-corpo').innerHTML = '<div class="card"><h3 style="margin-top:0">🧾 Nota lida</h3><img class="prev-foto" src="' + n.foto + '">' +
+    '<div class="duas"><div><label>Nota fiscal</label><input id="nt-nf" value="' + esc(n.nf) + '"></div><div><label>Fornecedor</label><input id="nt-forn"></div></div></div>' +
+    '<h3>Produtos encontrados no cadastro (' + n.linhas.length + ')</h3>' +
+    (n.linhas.length ? n.linhas.map(function (l, i) {
+      return '<div class="nota-linha"><b>' + esc(l.nome) + '</b><div class="txt">Na nota: ' + esc(l.linha) + '</div>' +
+        '<div class="tres" style="margin-top:8px"><input inputmode="numeric" placeholder="Frascos" value="' + esc(l.frascos) + '" oninput="S.nota.linhas[' + i + '].frascos=this.value">' +
+        '<input inputmode="decimal" placeholder="Tam. (' + esc(l.un === 'dose' ? 'ds' : l.un) + ')" value="' + esc(l.tamanho) + '" oninput="S.nota.linhas[' + i + '].tamanho=this.value">' +
+        '<button class="btn sec mini" onclick="S.nota.linhas.splice(' + i + ',1);desenharNota()">Tirar</button></div></div>';
+    }).join('') : '<p class="nota">Nenhum produto do cadastro foi reconhecido. Veja as linhas abaixo e cadastre os novos.</p>') +
+    '<button class="btn sec" onclick="addLinhaNota()">＋ Pôr outro item do cadastro</button>' +
+    '<h3>Outras linhas da nota</h3><p class="nota" style="margin-top:0">Se alguma for um produto novo, toque em "Cadastrar".</p>' +
+    outras.map(function (t, i) { return '<div class="nota-linha" style="display:flex;gap:8px;align-items:center"><div class="txt" style="flex:1;margin:0">' + esc(t) + '</div><button class="btn sec mini" onclick="cadastrarDaNota(' + i + ')">Cadastrar</button></div>'; }).join('') +
+    '<button class="btn" onclick="lancarNota()" style="margin-top:14px">✔ Lançar entrada dos itens com frascos</button>' +
+    '<button class="btn link" onclick="S.nota=null;desenharCadastro()">Cancelar</button>';
+  S._outrasNota = outras;
+}
+function addLinhaNota() {
+  modal('<h2>Qual item?</h2><input type="search" id="ei-q" placeholder="Nome do produto" oninput="listaLinhaNota()" autocomplete="off"><div id="ei-res" style="max-height:55vh;overflow-y:auto"></div><button class="btn link" onclick="fecharModal()">Fechar</button>');
+  listaLinhaNota(); setTimeout(function () { $('ei-q').focus(); }, 200);
+}
+function listaLinhaNota() {
+  var q = semAcento($('ei-q').value).trim(), partes = q.split(/\s+/);
+  var l = (S.cat || []).filter(function (c) { var t = semAcento(c.nome + ' ' + c.principio); return !q || partes.every(function (p) { return t.indexOf(p) >= 0; }); }).slice(0, 40);
+  $('ei-res').innerHTML = l.map(function (c) { return '<button class="res-med" onclick="porNaNota(\'' + esc(c.id) + '\')"><b>' + esc(c.nome) + '</b><small>' + esc(c.principio || '') + '</small></button>'; }).join('');
+}
+function porNaNota(id) {
+  var c = (S.cat || []).filter(function (x) { return x.id === id; })[0]; if (!c) return;
+  S.nota.linhas.push({ itemId: c.id, nome: c.nome, un: c.un, linha: '(colocado à mão)', tamanho: c.frasco || '', frascos: '' });
+  fecharModal(); desenharNota();
+}
+function cadastrarDaNota(i) {
+  var t = S._outrasNota[i] || '', ml = (t.match(/(\d+)\s*ml/i) || [])[1] || '';
+  var nome = t.replace(/\b\d+([.,]\d+)*\b/g, ' ').replace(/\s(ml|un|cx|fr|fra|und|unid)\b/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 50);
+  modal('<h2>Cadastrar produto novo</h2><div class="nota" style="margin-top:0">Linha da nota: ' + esc(t) + '</div>' + formItem({ nome: nome, frasco: ml }) +
+    '<button class="btn" onclick="salvarDaNota()">Salvar e pôr nesta nota</button><button class="btn link" onclick="fecharModal()">Cancelar</button>');
+  S._linhaNova = t;
+}
+async function salvarDaNota() {
+  var it = lerFormItem(); if (!it.nome) return toast('Coloque o nome do produto.');
+  it.origem = 'Nota fiscal ' + ($('nt-nf') ? $('nt-nf').value : '');
+  carregando(true, 'Cadastrando…');
+  try {
+    var novo = await admApi('salvarItem', { item: it });
+    S.cat = (S.cat || []).concat([{ id: novo.id, nome: novo.nome, empresa: novo.empresa, principio: novo.principio, categoria: novo.categoria, un: novo.un, frasco: novo.frasco }]);
+    CM.kv.set('catalogo', S.cat);
+    S.nota.linhas.push({ itemId: novo.id, nome: novo.nome, un: novo.un, linha: S._linhaNova || '', tamanho: novo.frasco || '', frascos: '' });
+    carregando(false); fecharModal(); toast('✔ ' + novo.nome + ' cadastrado.'); desenharNota();
+  } catch (e) { carregando(false); toast(e.message, 5000); }
+}
+async function lancarNota() {
+  var n = S.nota, linhas = n.linhas.filter(function (l) { return numQ(l.frascos) > 0; });
+  if (!linhas.length) return toast('Coloque quantos frascos entraram em pelo menos um item.', 4500);
+  if (linhas.some(function (l) { return numQ(l.tamanho) <= 0; })) return toast('Falta o tamanho do frasco em algum item.', 4500);
+  carregando(true, 'Lançando a entrada…');
+  try {
+    await admApi('entradaEstoque', { dados: { idLocal: 'NF' + Date.now().toString(36).toUpperCase(), nf: $('nt-nf').value.trim(), fornecedor: $('nt-forn').value.trim(), colaborador: S.nome,
+      fotoBase64: n.foto.split(',')[1], linhas: linhas.map(function (l) { return { itemId: l.itemId, frascos: numQ(l.frascos), tamanho: numQ(l.tamanho) }; }) } }, 120000);
+    carregando(false); toast('✔ Entrada de ' + linhas.length + ' item(ns) lançada.', 4000);
+    S.nota = null; S.almAba = 'est'; abrirAlm();
+  } catch (e) { carregando(false); toast(e.message, 6000); }
+}
+
 /* ======================= Status, fila e envios ======================= */
 async function atualizarStatus(progresso) {
   var itens = await CM.fila.todos(), n = itens.length, b = $('status'), t;
@@ -959,7 +1478,7 @@ async function desenharFila(itens) {
   $('fila-resumo').innerHTML = (online() ? '🟢 Com internet' : '🔴 Sem internet') + '<br><b>' + itens.length + '</b> animal(is) guardados no aparelho' +
     '<div class="nota">' + (ult ? 'Último envio: ' + fmtHora(ult) : 'Nenhum envio feito ainda neste aparelho') + '</div>';
   $('fila-lista').innerHTML = itens.length ? itens.map(function (it) {
-    return '<div class="reg item-fila"><div><b>' + esc(it.brinco) + '</b> → ' + esc(it.destino) +
+    return '<div class="reg item-fila"><div><b>' + esc(it.brinco) + '</b> ' + (it.acao === 'registrarMedicacao' ? '💉 ' + esc(it.causa) : '→ ' + esc(it.destino)) +
       '<div class="d">Lançado ' + fmtHora(it.criadoEm) + '</div>' + (it.erro ? '<div class="e">⚠ ' + esc(it.erro) + '</div>' : '') + '</div>' +
       '<button class="btn sec mini" onclick="excluirItem(\'' + esc(it.idLocal) + '\')">Excluir</button></div>';
   }).join('') : '<div class="vazio">Nada pendente ✔</div>';
@@ -983,10 +1502,10 @@ function admLogin() {
   if (!online()) return toast('Precisa de internet para conferir a senha.', 4000);
   carregando(true, 'Conferindo…');
   CM.api('verificarAdmin', { senha: s }).then(function () {
-    carregando(false); S.admin = true; CM.kv.set('admin', true); desenharAdm(); toast('Este aparelho agora é do administrador.', 3500);
+    carregando(false); S.admin = true; S.admSenha = s; CM.kv.set('admin', true); CM.kv.set('admSenha', s); desenharMenu(); desenharAdm(); toast('Este aparelho agora é do administrador.', 3500);
   }).catch(function (e) { carregando(false); toast(e.rede ? 'Sem conexão.' : 'Senha incorreta.', 4000); });
 }
-function sairAdmin() { S.admin = false; CM.kv.set('admin', false); desenharAdm(); toast('Modo administrador desligado neste aparelho.'); }
+function sairAdmin() { S.admin = false; S.admSenha = ''; CM.kv.set('admin', false); CM.kv.set('admSenha', ''); desenharMenu(); desenharAdm(); toast('Modo administrador desligado neste aparelho.'); }
 
 /* ======================= Histórico e relatórios ======================= */
 var PERIODOS = [['hoje', 'Hoje'], ['7d', '7 dias'], ['mes', 'Este mês'], ['mesant', 'Mês passado'], ['3m', '3 meses'], ['ano', 'Este ano']];
@@ -999,7 +1518,10 @@ function intervalo(p) {
   if (p === '3m') { a.setMonth(a.getMonth() - 3); return [iso(a), iso(h)]; }
   a = new Date(h.getFullYear(), 0, 1, 12); return [iso(a), iso(h)];
 }
+function marcarAbasHist() { var m = S.histTipo === 'm'; $('hs-t').className = m ? '' : 'sel'; $('hs-m').className = m ? 'sel' : ''; }
 async function carregarHist(forcar) {
+  marcarAbasHist();
+  if (S.histTipo === 'm') return carregarHistMed(forcar);
   desenharHist();
   if (S.hist && !forcar) return;
   if (!online()) { if (forcar) toast('Sem internet. Mostrando o que está no aparelho.'); return; }
@@ -1016,6 +1538,9 @@ function filtrados() {
   return registrosHist().filter(function (r) { return r.data >= iv[0] && r.data <= iv[1] && (!S.destinoF || r.destino === S.destinoF); });
 }
 async function desenharHist() {
+  marcarAbasHist();
+  if (S.histTipo === 'm') return desenharHistMed();
+  $('h-tit').textContent = 'Transferências feitas'; $('h-xls-sub').textContent = 'TRANSFERIR + resumo';
   $('h-periodos').innerHTML = PERIODOS.map(function (p) { return '<button class="chip' + (S.periodo === p[0] ? ' sel' : '') + '" onclick="S.periodo=\'' + p[0] + '\';desenharHist()">' + p[1] + '</button>'; }).join('');
   var dests = [''].concat(listaDestinos());
   $('h-destinos').innerHTML = dests.map(function (d) { return '<button class="chip' + ((S.destinoF || '') === d ? ' sel' : '') + '" onclick="S.destinoF=\'' + esc(d) + '\';desenharHist()">' + (d ? esc(d) : 'Todos os destinos') + '</button>'; }).join('');
@@ -1025,6 +1550,8 @@ async function desenharHist() {
   var arr = Object.keys(lotes).map(function (k) { return lotes[k]; }).sort(function (a, b) { return a.data < b.data ? 1 : -1; });
   $('h-kpis').innerHTML = '<div class="kpi"><div class="v">' + l.length + '</div><div class="r">Animais transferidos</div></div>' +
     '<div class="kpi"><div class="v">' + arr.length + '</div><div class="r">Transferências</div></div>';
+  $('h-resumo').innerHTML = l.length ? barrasResumo('Por destino', contar(l, 'destino')) + barrasResumo('Por motivo', contar(l, 'motivo')) +
+    barrasResumo('Por colaborador', contar(l, 'colaborador')) : '<div class="nota" style="margin:0">Nenhuma transferência no período.</div>';
   var pend = await CM.fila.todos(), porLote = {};
   pend.forEach(function (it) { porLote[it.loteId] = (porLote[it.loteId] || 0) + 1; });
   var pendHtml = Object.keys(porLote).map(function (k) {
@@ -1052,18 +1579,40 @@ function baixarArquivo(blob, nome) {
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click();
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
+/** Conta os registros por um campo: [[valor, n], ...] do maior para o menor. */
+function contar(l, campo) {
+  var m = {}; l.forEach(function (r) { var k = String(r[campo] || '').trim() || '(sem informação)'; m[k] = (m[k] || 0) + 1; });
+  return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); });
+}
+function barrasResumo(tit, cont) {
+  var max = cont.length ? cont[0][1] : 1;
+  return '<h3 style="margin-top:6px">' + tit + '</h3>' + cont.map(function (c) {
+    return '<div class="barra"><div class="rot"><span>' + esc(c[0]) + '</span><span>' + c[1] + '</span></div><div class="fundo"><div class="cheio" style="width:' + Math.max(4, Math.round(100 * c[1] / max)) + '%"></div></div></div>';
+  }).join('');
+}
+
+/* ---------- Excel ---------- */
+function abaResumo(XLSX, tit, iv, n, grupos) {
+  var t = [[tit + ' · ' + (unidade() || '') + ' · Fazenda ' + nomeFazenda()], ['Período: ' + fmtBR(iv[0]) + ' a ' + fmtBR(iv[1])], ['Total de animais', n], []];
+  grupos.forEach(function (g) { t.push([g[0], 'Animais', '%']); g[1].forEach(function (c) { t.push([c[0], c[1], n ? Math.round(1000 * c[1] / n) / 10 : 0]); }); t.push([]); });
+  var ws = XLSX.utils.aoa_to_sheet(t); ws['!cols'] = [{ wch: 34 }, { wch: 10 }, { wch: 8 }];
+  return ws;
+}
 async function baixarTransferir() {
   var l = filtrados(); if (!l.length) return toast('Nenhuma transferência no período escolhido.');
   carregando(true, 'Montando a planilha…');
   try {
     await carregarScript(LIB + 'xlsx.full.min.js');
-    var wb = XLSX.utils.book_new();
+    var wb = XLSX.utils.book_new(), iv = intervalo(S.periodo);
     var t = [['fazenda', 'sisbov', 'local_atual', 'DESTINO']].concat(l.map(function (r) { return [r.fazenda || 'FAZENDA GALERINHA', r.sisbov, r.local, r.destino]; }));
     var ws = XLSX.utils.aoa_to_sheet(t); ws['!cols'] = [20, 18, 18, 18].map(function (w) { return { wch: w }; });
     l.forEach(function (r, i) { var c = ws[XLSX.utils.encode_cell({ r: i + 1, c: 1 })]; if (c) { c.t = 's'; c.v = String(r.sisbov); } });
     XLSX.utils.book_append_sheet(wb, ws, 'TRANSFERIR');
+    XLSX.utils.book_append_sheet(wb, abaResumo(XLSX, 'Transferências', iv, l.length,
+      [['Destino', contar(l, 'destino')], ['Motivo', contar(l, 'motivo')], ['Colaborador', contar(l, 'colaborador')]]), 'Resumo');
     var d = [['Data', 'SISBOV', 'Local atual', 'Destino', 'Motivo', 'Observação', 'Lançado por', 'Foto']].concat(l.map(function (r) { return [fmtBR(r.data), String(r.sisbov), r.local, r.destino, r.motivo, r.obs, r.colaborador, r.foto]; }));
     var ws2 = XLSX.utils.aoa_to_sheet(d); ws2['!cols'] = [12, 18, 16, 18, 22, 26, 22, 40].map(function (w) { return { wch: w }; });
+    ws2['!autofilter'] = { ref: 'A1:H' + d.length };
     XLSX.utils.book_append_sheet(wb, ws2, 'Detalhes');
     var out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     baixarArquivo(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nomeArq('xlsx'));
@@ -1071,67 +1620,136 @@ async function baixarTransferir() {
   } catch (e) { carregando(false); toast('Não consegui montar a planilha: ' + e.message, 5000); }
 }
 function imagemDe(src) { return new Promise(function (ok, falha) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = falha; i.src = src; }); }
+
+/* ---------- PDF (serve para Transferências e, depois, Medicações) ----------
+ * op: { tipo, frase:[sing, plural], l, iv, filtro, resumos:[[titulo, contagem]], colunas:[[titulo, peso, fn(r)]],
+ *       ficha: fn(r) -> [titulo, linha2, linha3], acaoFotos, nomeArquivo } */
+async function baixarFotos(op, l) {
+  var fotos = {}, ids = l.filter(function (r) { return r.foto; }).map(function (r) { return r.id; });
+  if (ids.length && !online()) throw new Error('O PDF com fotos precisa de internet.');
+  for (var i = 0; i < ids.length; i += 8) {
+    carregando(true, 'Buscando as fotos… ' + Math.min(ids.length, i + 8) + ' de ' + ids.length);
+    var res = await CM.api(op.acaoFotos || 'fotos', { pin: S.pin, ids: ids.slice(i, i + 8) }, 90000);
+    for (var k in res) {
+      try {
+        var im = await imagemDe('data:' + res[k].tipo + ';base64,' + res[k].b64);
+        // quadro quadrado: a foto inteira centralizada sobre fundo cinza claro (não corta o brinco)
+        var c = canvasDe(im, 700, false), lado = Math.max(c.width, c.height), q = document.createElement('canvas');
+        q.width = q.height = lado; var g = q.getContext('2d'); g.fillStyle = '#efefef'; g.fillRect(0, 0, lado, lado);
+        g.drawImage(c, (lado - c.width) / 2, (lado - c.height) / 2);
+        fotos[k] = q.toDataURL('image/jpeg', 0.74);
+      } catch (e) {}
+    }
+  }
+  return fotos;
+}
+async function logoPdf() {
+  var lc = canvasDe(await imagemDe('./logo-completa.png'), 600, false), tmp = document.createElement('canvas'); tmp.width = lc.width; tmp.height = lc.height;
+  var tg = tmp.getContext('2d'); tg.fillStyle = '#fff'; tg.fillRect(0, 0, tmp.width, tmp.height); tg.drawImage(lc, 0, 0);
+  return { url: tmp.toDataURL('image/jpeg', 0.9), w: tmp.width, h: tmp.height };
+}
+async function gerarPdf(op) {
+  var l = op.l, iv = op.iv;
+  carregando(true, 'Preparando o PDF…');
+  await carregarScript(LIB + 'jspdf.umd.min.js');
+  var fotos = await baixarFotos(op, l);
+  carregando(true, 'Montando o PDF…');
+  var logo = await logoPdf();
+  var doc = new jspdf.jsPDF({ unit: 'mm', format: 'a4' }), W = 210, H = 297, M = 12, VERDE = [12, 102, 66], CINZA = [110, 110, 110], LINHA = [200, 205, 200];
+  var fonte = function (t, e, c) { doc.setFontSize(t); doc.setFont('helvetica', e || 'normal'); doc.setTextColor.apply(doc, c || [30, 30, 30]); };
+  var corta = function (txt, larg) { txt = String(txt == null ? '' : txt); while (txt.length > 1 && doc.getTextWidth(txt) > larg) txt = txt.slice(0, -2) + '…'; return txt; };
+  var periodo = fmtBR(iv[0]) + ' a ' + fmtBR(iv[1]);
+  // ---- capa ----
+  doc.setFillColor.apply(doc, VERDE); doc.rect(0, 0, W, 9, 'F'); doc.rect(0, H - 9, W, 9, 'F');
+  var lh = 56, lw = lh * logo.w / logo.h; doc.addImage(logo.url, 'JPEG', (W - lw) / 2, 34, lw, lh);
+  fonte(22, 'bold', VERDE); doc.text('RELATÓRIO ' + (unidade() || '').toUpperCase(), W / 2, 34 + lh + 20, { align: 'center' });
+  var ym = H / 2 + 6; doc.setFillColor(227, 242, 234); doc.roundedRect(M + 20, ym - 9, W - 2 * M - 40, 18, 4, 4, 'F');
+  fonte(17, 'bold'); doc.text(op.tipo + (op.filtro ? ' · ' + op.filtro.toUpperCase() : ''), W / 2, ym + 2.5, { align: 'center' });
+  var yb = ym + 26, bw = 80; doc.setDrawColor.apply(doc, VERDE); doc.setLineWidth(0.6); doc.roundedRect((W - bw) / 2, yb, bw, 38, 4, 4, 'S');
+  fonte(30, 'bold', VERDE); doc.text(String(l.length), W / 2, yb + 17, { align: 'center' });
+  fonte(11, 'normal', [60, 60, 60]); doc.text(l.length === 1 ? op.frase[0] : op.frase[1], W / 2, yb + 25.5, { align: 'center' });
+  fonte(9.5, 'normal', CINZA); doc.text(periodo, W / 2, yb + 32, { align: 'center' });
+  fonte(11, 'bold', [40, 40, 40]); doc.text('Fazenda ' + nomeFazenda(), W / 2, H - 34, { align: 'center' });
+  fonte(10, 'normal', CINZA); doc.text(cidade(), W / 2, H - 28.5, { align: 'center' });
+  fonte(9, 'normal', CINZA); doc.text('Gerado em ' + fmtHora(agoraLocal()) + ' por ' + (S.nome || '-'), W / 2, H - 17, { align: 'center' });
+  var cab = function (sub) {
+    doc.addImage(logo.url, 'JPEG', M, 7, 11 * logo.w / logo.h, 11);
+    fonte(10.5, 'bold', VERDE); doc.text(op.tipo + ' · ' + sub, M + 14, 12);
+    fonte(8, 'normal', CINZA); doc.text((unidade() || '') + ' · ' + periodo + ' · ' + l.length + ' ' + (l.length === 1 ? 'animal' : 'animais') + (op.filtro ? ' · ' + op.filtro : ''), M + 14, 16.5);
+    doc.setDrawColor.apply(doc, VERDE); doc.setLineWidth(0.6); doc.line(M, 21, W - M, 21); return 27;
+  };
+  // ---- resumo: quadros de contagem lado a lado ----
+  doc.addPage(); var y = cab('RESUMO');
+  var nq = op.resumos.length, gap = 5, qw = (W - 2 * M - gap * (nq - 1)) / nq, rh = 6.5, yMax = y;
+  op.resumos.forEach(function (rs, qi) {
+    var x = M + qi * (qw + gap), yy = y;
+    doc.setFillColor.apply(doc, VERDE); doc.rect(x, yy, qw, rh + 1, 'F');
+    fonte(8.5, 'bold', [255, 255, 255]); doc.text(rs[0].toUpperCase(), x + 2, yy + 4.8); doc.text('Qtd', x + qw - 2, yy + 4.8, { align: 'right' });
+    yy += rh + 1;
+    rs[1].slice(0, 14).forEach(function (c, i) {
+      if (i % 2) { doc.setFillColor(245, 247, 245); doc.rect(x, yy, qw, rh, 'F'); }
+      fonte(8.5, 'normal'); doc.text(corta(c[0], qw - 14), x + 2, yy + 4.4);
+      fonte(8.5, 'bold'); doc.text(String(c[1]), x + qw - 2, yy + 4.4, { align: 'right' });
+      doc.setDrawColor.apply(doc, LINHA); doc.setLineWidth(0.2); doc.line(x, yy + rh, x + qw, yy + rh); yy += rh;
+    });
+    doc.setDrawColor.apply(doc, LINHA); doc.rect(x, y, qw, yy - y, 'S');
+    yMax = Math.max(yMax, yy);
+  });
+  // ---- tabela quadriculada com todos os animais ----
+  y = yMax + 9; fonte(10, 'bold', VERDE); doc.text('LISTA COMPLETA', M, y); y += 3;
+  var tw = W - 2 * M, soma = op.colunas.reduce(function (t, c) { return t + c[1]; }, 0), larg = op.colunas.map(function (c) { return tw * c[1] / soma; });
+  var cabTab = function () {
+    doc.setFillColor.apply(doc, VERDE); doc.rect(M, y, tw, 7, 'F'); fonte(8, 'bold', [255, 255, 255]);
+    var x = M; op.colunas.forEach(function (c, i) { doc.text(c[0], x + 1.5, y + 4.8); x += larg[i]; }); y += 7;
+  };
+  cabTab();
+  l.forEach(function (r, ri) {
+    if (y + 6.5 > H - 14) { doc.addPage(); y = cab('LISTA COMPLETA'); cabTab(); }
+    if (ri % 2) { doc.setFillColor(245, 247, 245); doc.rect(M, y, tw, 6.5, 'F'); }
+    var x = M; fonte(8, 'normal');
+    op.colunas.forEach(function (c, i) {
+      doc.text(corta(c[2](r), larg[i] - 3), x + 1.5, y + 4.4);
+      doc.setDrawColor.apply(doc, LINHA); doc.setLineWidth(0.2); doc.line(x, y, x, y + 6.5); x += larg[i];
+    });
+    doc.line(M + tw, y, M + tw, y + 6.5); doc.line(M, y + 6.5, M + tw, y + 6.5); y += 6.5;
+  });
+  // ---- fotos em grade: 3 colunas x 4 linhas, quadros iguais ----
+  var comFoto = l.filter(function (r) { return fotos[r.id]; }), semFoto = l.length - comFoto.length;
+  if (comFoto.length) {
+    var COL = 3, LIN = 4, gw = (W - 2 * M) / COL, gh = (H - 16 - 27) / LIN, foto = Math.min(gw - 6, gh - 20), fx = (gw - foto) / 2, y0;
+    comFoto.forEach(function (r, i) {
+      var pos = i % (COL * LIN);
+      if (pos === 0) { doc.addPage(); y0 = cab('FOTOS DOS BRINCOS'); }
+      var cx = M + (pos % COL) * gw, cy = y0 + Math.floor(pos / COL) * gh;
+      doc.setDrawColor.apply(doc, LINHA); doc.setLineWidth(0.3); doc.rect(cx, cy, gw, gh, 'S');
+      doc.addImage(fotos[r.id], 'JPEG', cx + fx, cy + 3, foto, foto);
+      doc.setDrawColor(150, 150, 150); doc.setLineWidth(0.2); doc.rect(cx + fx, cy + 3, foto, foto, 'S');
+      var t = op.ficha(r);
+      fonte(9.5, 'bold'); doc.text(corta(t[0], gw - 6), cx + 3, cy + foto + 8);
+      fonte(7.5, 'normal', [50, 50, 50]); doc.text(corta(t[1], gw - 6), cx + 3, cy + foto + 12.3);
+      fonte(7.5, 'normal', CINZA); doc.text(corta(t[2], gw - 6), cx + 3, cy + foto + 16.3);
+    });
+  }
+  var n = doc.getNumberOfPages();
+  for (var pg = 2; pg <= n; pg++) {
+    doc.setPage(pg); fonte(7.5, 'normal', CINZA);
+    doc.text('Fazenda ' + nomeFazenda() + ' · Controles VB Agro' + (semFoto && pg === n ? ' · ' + semFoto + ' sem foto (lançados pelo número)' : ''), M, H - 6);
+    doc.text('Página ' + (pg - 1) + ' de ' + (n - 1), W - M, H - 6, { align: 'right' });
+  }
+  baixarArquivo(doc.output('blob'), op.nomeArquivo);
+  carregando(false);
+}
 async function pdfTransf() {
   var l = filtrados(); if (!l.length) return toast('Nenhuma transferência no período escolhido.');
-  if (!online()) return toast('O PDF com fotos precisa de internet.', 4000);
-  carregando(true, 'Buscando as fotos…');
   try {
-    await carregarScript(LIB + 'jspdf.umd.min.js');
-    var fotos = {}, ids = l.filter(function (r) { return r.foto; }).map(function (r) { return r.id; });
-    for (var i = 0; i < ids.length; i += 8) {
-      carregando(true, 'Buscando as fotos… ' + Math.min(ids.length, i + 8) + ' de ' + ids.length);
-      var res = await CM.api('fotos', { pin: S.pin, ids: ids.slice(i, i + 8) }, 90000);
-      for (var k in res) { try { var im = await imagemDe('data:' + res[k].tipo + ';base64,' + res[k].b64); var c = canvasDe(im, 900, false); fotos[k] = { url: c.toDataURL('image/jpeg', 0.72), w: c.width, h: c.height }; } catch (e) {} }
-    }
-    carregando(true, 'Montando o PDF…');
-    var logoIm = await imagemDe('./logo-completa.png'), lc = canvasDe(logoIm, 600, false);
-    var lg = lc.getContext('2d'), tmp = document.createElement('canvas'); tmp.width = lc.width; tmp.height = lc.height;
-    var tg = tmp.getContext('2d'); tg.fillStyle = '#fff'; tg.fillRect(0, 0, tmp.width, tmp.height); tg.drawImage(lc, 0, 0);
-    var logo = { url: tmp.toDataURL('image/jpeg', 0.9), w: tmp.width, h: tmp.height };
-    var doc = new jspdf.jsPDF({ unit: 'mm', format: 'a4' }), W = 210, H = 297, M = 12, VERDE = [12, 102, 66], CINZA = [110, 110, 110];
-    var fonte = function (t, e, c) { doc.setFontSize(t); doc.setFont('helvetica', e || 'normal'); doc.setTextColor.apply(doc, c || [30, 30, 30]); };
-    var iv = intervalo(S.periodo);
-    // capa
-    doc.setFillColor.apply(doc, VERDE); doc.rect(0, 0, W, 9, 'F'); doc.rect(0, H - 9, W, 9, 'F');
-    var lh = 56, lw = lh * logo.w / logo.h; doc.addImage(logo.url, 'JPEG', (W - lw) / 2, 34, lw, lh);
-    fonte(22, 'bold', VERDE); doc.text('RELATÓRIO ' + (unidade() || '').toUpperCase(), W / 2, 34 + lh + 20, { align: 'center' });
-    var ym = H / 2 + 6; doc.setFillColor(227, 242, 234); doc.roundedRect(M + 20, ym - 9, W - 2 * M - 40, 18, 4, 4, 'F');
-    fonte(17, 'bold'); doc.text('TRANSFERÊNCIAS' + (S.destinoF ? ' · ' + S.destinoF.toUpperCase() : ''), W / 2, ym + 2.5, { align: 'center' });
-    var yb = ym + 26, bw = 80; doc.setDrawColor.apply(doc, VERDE); doc.setLineWidth(0.6); doc.roundedRect((W - bw) / 2, yb, bw, 38, 4, 4, 'S');
-    fonte(30, 'bold', VERDE); doc.text(String(l.length), W / 2, yb + 17, { align: 'center' });
-    fonte(11, 'normal', [60, 60, 60]); doc.text(l.length === 1 ? 'animal transferido' : 'animais transferidos', W / 2, yb + 25.5, { align: 'center' });
-    fonte(9.5, 'normal', CINZA); doc.text(fmtBR(iv[0]) + ' a ' + fmtBR(iv[1]), W / 2, yb + 32, { align: 'center' });
-    fonte(11, 'bold', [40, 40, 40]); doc.text('Fazenda ' + nomeFazenda(), W / 2, H - 34, { align: 'center' });
-    fonte(10, 'normal', CINZA); doc.text(cidade(), W / 2, H - 28.5, { align: 'center' });
-    fonte(9, 'normal', CINZA); doc.text('Gerado em ' + fmtBR(hojeISO()) + ' por ' + (S.nome || '-'), W / 2, H - 17, { align: 'center' });
-    // fichas: 2 colunas
-    var cab = function () {
-      doc.addImage(logo.url, 'JPEG', M, 7, 11 * logo.w / logo.h, 11);
-      fonte(10.5, 'bold', VERDE); doc.text('TRANSFERÊNCIAS DE ANIMAIS', M + 14, 12);
-      fonte(8, 'normal', CINZA); doc.text((unidade() || '') + ' · ' + fmtBR(iv[0]) + ' a ' + fmtBR(iv[1]) + ' · ' + l.length + ' animal(is)' + (S.destinoF ? ' · ' + S.destinoF : ''), M + 14, 16.5);
-      doc.setDrawColor.apply(doc, VERDE); doc.setLineWidth(0.6); doc.line(M, 21, W - M, 21); return 26;
-    };
-    var cw = (W - 2 * M - 6) / 2, chh = 62, y, col = 0;
-    doc.addPage(); y = cab();
-    l.forEach(function (r) {
-      if (col === 0 && y + chh > H - 14) { doc.addPage(); y = cab(); }
-      var x = M + col * (cw + 6);
-      doc.setDrawColor(215, 215, 215); doc.setLineWidth(0.3); doc.roundedRect(x, y, cw, chh - 3, 2, 2, 'S');
-      var fw = cw - 4, fh = 34, f = fotos[r.id];
-      doc.setFillColor(242, 242, 242); doc.rect(x + 2, y + 2, fw, fh, 'F');
-      if (f) { var e = Math.min(fw / f.w, fh / f.h); doc.addImage(f.url, 'JPEG', x + 2 + (fw - f.w * e) / 2, y + 2 + (fh - f.h * e) / 2, f.w * e, f.h * e); }
-      else { fonte(8, 'normal', [150, 150, 150]); doc.text('Sem foto', x + 2 + fw / 2, y + 2 + fh / 2, { align: 'center' }); }
-      fonte(11, 'bold'); doc.text(String(r.sisbov), x + 3, y + fh + 7);
-      fonte(8.5, 'normal', [50, 50, 50]);
-      doc.text('De ' + (r.local || '-') + '  para  ' + r.destino, x + 3, y + fh + 12);
-      doc.text(fmtBR(r.data) + ' · ' + (r.motivo || '-'), x + 3, y + fh + 16);
-      fonte(8, 'normal', CINZA); doc.text(doc.splitTextToSize('Lançado por ' + (r.colaborador || '-') + (r.obs ? ' · ' + r.obs : ''), cw - 6)[0], x + 3, y + fh + 20);
-      col = 1 - col; if (col === 0) y += chh;
+    await gerarPdf({
+      tipo: 'TRANSFERÊNCIAS', frase: ['animal transferido', 'animais transferidos'], l: l, iv: intervalo(S.periodo), filtro: S.destinoF,
+      resumos: [['Destino', contar(l, 'destino')], ['Motivo', contar(l, 'motivo')], ['Colaborador', contar(l, 'colaborador')]],
+      colunas: [['Data', 14, function (r) { return fmtBR(r.data); }], ['SISBOV', 22, function (r) { return r.sisbov; }], ['De', 22, function (r) { return r.local || '-'; }],
+        ['Para', 20, function (r) { return r.destino; }], ['Motivo', 20, function (r) { return r.motivo; }], ['Lançado por', 18, function (r) { return r.colaborador; }]],
+      ficha: function (r) { return [String(r.sisbov), 'De ' + (r.local || '-') + ' para ' + r.destino, fmtBR(r.data) + ' · ' + (r.motivo || '-') + ' · ' + (r.colaborador || '-')]; },
+      nomeArquivo: nomeArq('pdf')
     });
-    var n = doc.getNumberOfPages();
-    for (var pg = 2; pg <= n; pg++) { doc.setPage(pg); fonte(7.5, 'normal', CINZA); doc.text('Fazenda ' + nomeFazenda() + ' · Controles VB Agro', M, H - 6); doc.text('Página ' + (pg - 1) + ' de ' + (n - 1), W - M, H - 6, { align: 'right' }); }
-    baixarArquivo(doc.output('blob'), nomeArq('pdf'));
-    carregando(false);
   } catch (e) { carregando(false); toast('Não consegui montar o PDF: ' + e.message, 6000); }
 }
 

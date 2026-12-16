@@ -12,6 +12,13 @@
  *   Destinos              -> lista de destinos que aparece no app
  *   Motivos_Transferencia -> lista de motivos que aparece no app
  *   Historico_Ativo       -> registro de cada atualização da base
+ *   Itens                 -> cadastro de medicamentos, vacinas e materiais do almoxarifado
+ *   Movimentos_Estoque    -> toda entrada, aplicação, saída e ajuste (o saldo é a soma)
+ *   Medicacoes            -> cada animal medicado (causa, medicamentos e quantidades)
+ *   Causas_Medicacao      -> lista de causas que aparece no app
+ *
+ * Base de animais: vem do app Controle de Mortes (o ativo colocado na pasta "Controle de Mortes - Atualizar ativo"
+ * atualiza os dois apps). A pasta "Controles VB Agro - Atualizar ativo" continua funcionando para uso eventual.
  *
  * Primeiro uso: no editor, selecione a função "configurarSistema" e clique em Executar.
  */
@@ -24,7 +31,11 @@ const ABA = {
   TRANSF: 'Transferencias',
   DESTINOS: 'Destinos',
   MOTIVOS_T: 'Motivos_Transferencia',
-  HIST: 'Historico_Ativo'
+  HIST: 'Historico_Ativo',
+  ITENS: 'Itens',
+  MOV: 'Movimentos_Estoque',
+  MED: 'Medicacoes',
+  CAUSAS: 'Causas_Medicacao'
 };
 
 const COLAB_PADRAO = [
@@ -48,7 +59,8 @@ const CONFIG_PADRAO = [
   ['COLUNA_BRINCO', '', 'Nome da coluna do brinco na base. Em branco = automático'],
   ['PASTA_FOTOS_ID', '', 'Pasta das fotos (criada sozinha, não mexer)'],
   ['PASTA_ATIVO_ID', '', 'Pasta "Atualizar ativo" (criada sozinha, não mexer)'],
-  ['PASTA_COPIAS_ID', '', 'Pasta das cópias de segurança (criada sozinha, não mexer)']
+  ['PASTA_COPIAS_ID', '', 'Pasta das cópias de segurança (criada sozinha, não mexer)'],
+  ['PLANILHA_MORTES_ID', '1acfhQNAZwLuwAoOcsmnqUbrMht1M4q-ZdNcZ9MTEXOE', 'Planilha do app Controle de Mortes. O ativo colocado na pasta do app de mortes atualiza os dois apps. Em branco = não usar']
 ];
 
 const CAB_TRANSF = ['ID', 'Transferência', 'Lançado em', 'Sincronizado em', 'Data', 'Fazenda', 'SISBOV', 'Local atual',
@@ -56,6 +68,18 @@ const CAB_TRANSF = ['ID', 'Transferência', 'Lançado em', 'Sincronizado em', 'D
 const CT = {}; CAB_TRANSF.forEach((h, i) => CT[h] = i);
 const DESTINOS_PADRAO = ['REJEIÇÃO', 'REFUGOS VB AGRO', 'FUNDO CURRAL', 'ENFERMARIA'];
 const MOTIVOS_T_PADRAO = ['Machucado', 'Magro / refugo de cocho', 'Doente', 'Mancando', 'Outro'];
+
+const CAB_ITENS = ['ID', 'Produto', 'Empresa', 'Princípio ativo', 'Categoria', 'Unidade', 'Tamanhos do frasco', 'Frasco padrão',
+  'Estoque mínimo', 'Carência (dias)', 'Situação', 'Origem', 'Cadastrado em', 'Cadastrado por'];
+const CI = {}; CAB_ITENS.forEach((h, i) => CI[h] = i);
+const CAB_MOV = ['ID', 'Data/hora', 'Tipo', 'Item ID', 'Produto', 'Quantidade', 'Unidade', 'Frascos', 'Tamanho do frasco',
+  'Lote', 'Validade', 'Nota fiscal', 'Fornecedor', 'Animal (SISBOV)', 'Referência', 'Colaborador', 'Foto', 'Observação'];
+const CMV = {}; CAB_MOV.forEach((h, i) => CMV[h] = i);
+const CAB_MED = ['ID', 'Lançado em', 'Sincronizado em', 'Data', 'SISBOV', 'Local atual', 'Causa', 'Medicamentos', 'Total mL',
+  'Total doses', 'Observação', 'Colaborador', 'Foto', 'Situação na base'];
+const CM_ = {}; CAB_MED.forEach((h, i) => CM_[h] = i);
+const CAUSAS_PADRAO = ['Rejeição / refugo de cocho', 'Respiratório', 'Casco / manqueira', 'Fratura / trauma', 'Ingestão de corpo estranho',
+  'Timpanismo', 'Diarreia', 'Acidose / laminite', 'Bicheira / ferida', 'Olho', 'Tristeza parasitária', 'Abscesso', 'Vacinação', 'Outro'];
 
 const NOMES_BRINCO = ['brinco sisbov', 'sisbov', 'brinco', 'numero', 'n°', 'nº', 'codigo', 'identificacao', 'animal'];
 
@@ -83,7 +107,15 @@ function doPost(e) {
       registrarTransferencia: () => registrarTransferencia(req.pin, req.dados),
       transferencias: () => listarTransferencias(req.pin),
       fotos: () => fotos(req.pin, req.ids),
-      verificarAdmin: () => { checarAdmin_(req.senha); return true; }
+      verificarAdmin: () => { checarAdmin_(req.senha); return true; },
+      catalogo: () => catalogo(req.pin),
+      registrarMedicacao: () => registrarMedicacao(req.pin, req.dados),
+      medicacoes: () => listarMedicacoes(req.pin),
+      fotosMed: () => fotos(req.pin, req.ids, ABA.MED),
+      estoque: () => estoque(req.senha),
+      salvarItem: () => salvarItem(req.senha, req.item),
+      entradaEstoque: () => entradaEstoque(req.senha, req.dados),
+      lerNota: () => lerNota(req.senha, req.fotoBase64)
     };
     if (!acoes[req.acao]) throw new Error('Ação desconhecida: ' + req.acao);
     return json_({ ok: true, dados: acoes[req.acao]() });
@@ -107,6 +139,8 @@ function configurarSistema() {
   abaTransf_();
   lerLista_(ABA.DESTINOS, 'Destino', DESTINOS_PADRAO);
   lerLista_(ABA.MOTIVOS_T, 'Motivo', MOTIVOS_T_PADRAO);
+  lerLista_(ABA.CAUSAS, 'Causa', CAUSAS_PADRAO);
+  abaComCab_(ABA.ITENS, CAB_ITENS); abaComCab_(ABA.MOV, CAB_MOV); abaComCab_(ABA.MED, CAB_MED);
   const an = obterOuCriarAba_(ss, ABA.ANIMAIS);
   if (an.getLastRow() === 0) an.getRange(1, 1, 1, 2).setValues([['Brinco SISBOV', 'Lote / Local']]).setFontWeight('bold');
   const h = obterOuCriarAba_(ss, ABA.HIST);
@@ -303,6 +337,7 @@ function iniciar(pin) {
     colaboradores: lerColaboradores_(),
     destinos: lerLista_(ABA.DESTINOS, 'Destino', DESTINOS_PADRAO),
     motivosTransf: lerLista_(ABA.MOTIVOS_T, 'Motivo', MOTIVOS_T_PADRAO),
+    causasMed: lerLista_(ABA.CAUSAS, 'Causa', CAUSAS_PADRAO),
     pinHash: cfg.PIN_ACESSO ? hashPin_(cfg.PIN_ACESSO) : '',
     tempoBloqueio: isNaN(v) ? 5 : Math.max(0, v),
     versaoBase: versaoBase_(),
@@ -409,14 +444,14 @@ function idDaFoto_(url) {
   return m ? m[0] : '';
 }
 
-function fotos(pin, ids) {
+function fotos(pin, ids, aba) {
   checarPin_(pin);
   ids = (ids || []).slice(0, 10);
   const res = {};
-  const sh = SpreadsheetApp.getActive().getSheetByName(ABA.TRANSF);
+  const sh = SpreadsheetApp.getActive().getSheetByName(aba || ABA.TRANSF);
   if (!sh || sh.getLastRow() < 2 || !ids.length) return res;
-  const porId = {};
-  sh.getRange(2, 1, sh.getLastRow() - 1, CAB_TRANSF.length).getValues().forEach(r => porId[String(r[CT['ID']])] = r[CT['Foto']]);
+  const porId = {}, cab = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], iF = cab.indexOf('Foto');
+  sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues().forEach(r => porId[String(r[0])] = r[iF]);
   ids.forEach(id => {
     const fid = idDaFoto_(porId[id]);
     if (!fid) return;
@@ -426,6 +461,226 @@ function fotos(pin, ids) {
     } catch (e) { /* foto apagada ou sem acesso */ }
   });
   return res;
+}
+
+/* ===================== MEDICAÇÃO E ALMOXARIFADO ===================== */
+
+function abaComCab_(nome, cab) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(nome);
+  if (!sh) sh = ss.insertSheet(nome);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, cab.length).setValues([cab]).setFontWeight('bold').setBackground('#0c6642').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function linhas_(nome, cab) {
+  const sh = abaComCab_(nome, cab);
+  return sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, cab.length).getValues();
+}
+function numBR_(v) { if (typeof v === 'number') return v; const n = parseFloat(String(v || '').replace(/\./g, '').replace(',', '.')); return isNaN(n) ? 0 : n; }
+function itemObj_(r) {
+  return {
+    id: String(r[CI['ID']]), nome: String(r[CI['Produto']]), empresa: String(r[CI['Empresa']] || ''), principio: String(r[CI['Princípio ativo']] || ''),
+    categoria: String(r[CI['Categoria']] || ''), un: String(r[CI['Unidade']] || 'mL') || 'mL', tamanhos: String(r[CI['Tamanhos do frasco']] || ''),
+    frasco: numBR_(r[CI['Frasco padrão']]) || 0, min: numBR_(r[CI['Estoque mínimo']]) || 0, carencia: numBR_(r[CI['Carência (dias)']]) || 0,
+    situacao: String(r[CI['Situação']] || 'ATIVO').toUpperCase()
+  };
+}
+function lerItens_() { return linhas_(ABA.ITENS, CAB_ITENS).filter(r => String(r[CI['ID']]).trim() && String(r[CI['Produto']]).trim()).map(itemObj_); }
+function novoIdItem_(itens) {
+  let max = 0; itens.forEach(i => { const m = String(i.id).match(/(\d+)$/); if (m) max = Math.max(max, parseInt(m[1], 10)); });
+  return 'IT' + String(max + 1).padStart(4, '0');
+}
+/** Cria um item "PENDENTE" quando o colaborador lança um medicamento que não está no cadastro. */
+function itemPendente_(nome, colaborador, itens) {
+  const achado = itens.find(i => semAcento_(i.nome) === semAcento_(nome));
+  if (achado) return achado;
+  const id = novoIdItem_(itens), l = new Array(CAB_ITENS.length).fill('');
+  l[CI['ID']] = id; l[CI['Produto']] = nome; l[CI['Unidade']] = 'mL'; l[CI['Situação']] = 'PENDENTE';
+  l[CI['Origem']] = 'Lançado no campo (não achou no cadastro)'; l[CI['Cadastrado em']] = new Date(); l[CI['Cadastrado por']] = colaborador || '';
+  abaComCab_(ABA.ITENS, CAB_ITENS).appendRow(l);
+  const o = itemObj_(l); itens.push(o); return o;
+}
+function movimento_(m) {
+  const l = new Array(CAB_MOV.length).fill('');
+  Object.keys(m).forEach(k => { if (k in CMV) l[CMV[k]] = m[k]; });
+  return l;
+}
+
+/** Lista de itens para o app (sem saldo: o saldo só o administrador vê). */
+function catalogo(pin) {
+  checarPin_(pin);
+  return { itens: lerItens_().filter(i => i.situacao !== 'INATIVO').map(i => ({ id: i.id, nome: i.nome, empresa: i.empresa, principio: i.principio,
+    categoria: i.categoria, un: i.un, frasco: i.frasco, pendente: i.situacao === 'PENDENTE' })) };
+}
+
+function registrarMedicacao(pin, d) {
+  checarPin_(pin);
+  d = d || {};
+  const id = String(d.idLocal || '').trim(), brinco = String(d.brinco || '').trim();
+  if (!id) throw new Error('Lançamento sem identificação.');
+  if (!brinco) throw new Error('Lançamento sem número do animal.');
+  const meds = (d.itens || []).filter(m => m && (m.id || m.nome) && numBR_(m.qtd) > 0);
+  if (!meds.length) throw new Error('Lançamento sem medicamento.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const sh = abaComCab_(ABA.MED, CAB_MED);
+    if (sh.getLastRow() > 1 && sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().some(r => String(r[0]) === id))
+      return { ok: true, jaRecebido: true, id: id };
+    const base = lerBase_(), alvo = normBrinco_(brinco);
+    const animal = base.linhas.find(r => normBrinco_(r[base.idx]) === alvo);
+    const agora = new Date(), lancado = parseData_(d.criadoEm) || agora, dia = parseData_(d.data) || lancado;
+    const sisbov = animal ? String(animal[base.idx]).trim() : brinco;
+    const local = (animal && base.lote >= 0 ? String(animal[base.lote] || '').trim() : '') || String(d.localAtual || '');
+    let url = '';
+    if (d.fotoBase64) {
+      const mae = pastaConfig_('PASTA_FOTOS_ID', 'Controles VB Agro - Fotos'), it = mae.getFoldersByName('Medicações');
+      const pasta = it.hasNext() ? it.next() : mae.createFolder('Medicações');
+      url = pasta.createFile(Utilities.newBlob(Utilities.base64Decode(d.fotoBase64), 'image/jpeg',
+        brinco.replace(/[^0-9A-Za-z-]/g, '_') + '_' + Utilities.formatDate(lancado, tz_(), 'yyyy-MM-dd_HHmm') + '_med.jpg')).getUrl();
+    }
+    const itens = lerItens_(), porId = {}; itens.forEach(i => porId[i.id] = i);
+    const movs = [], textos = []; let totMl = 0, totDs = 0;
+    meds.forEach((m, k) => {
+      const it = (m.id && porId[m.id]) || itemPendente_(String(m.nome || '').trim(), d.colaborador, itens);
+      const q = numBR_(m.qtd), un = it.un || 'mL';
+      if (un === 'dose') totDs += q; else totMl += q;
+      textos.push(it.nome + ' ' + String(q).replace('.', ',') + ' ' + (un === 'dose' ? (q === 1 ? 'dose' : 'doses') : un));
+      movs.push(movimento_({ 'ID': id + '-' + (k + 1), 'Data/hora': lancado, 'Tipo': 'APLICAÇÃO', 'Item ID': it.id, 'Produto': it.nome,
+        'Quantidade': -q, 'Unidade': un, 'Animal (SISBOV)': sisbov, 'Referência': id, 'Colaborador': String(d.colaborador || ''), 'Observação': String(d.causa || '') }));
+    });
+    const l = new Array(CAB_MED.length).fill('');
+    l[CM_['ID']] = id; l[CM_['Lançado em']] = lancado; l[CM_['Sincronizado em']] = agora; l[CM_['Data']] = dia;
+    l[CM_['SISBOV']] = sisbov; l[CM_['Local atual']] = local; l[CM_['Causa']] = String(d.causa || '');
+    l[CM_['Medicamentos']] = textos.join('; '); l[CM_['Total mL']] = totMl; l[CM_['Total doses']] = totDs;
+    l[CM_['Observação']] = String(d.observacao || ''); l[CM_['Colaborador']] = String(d.colaborador || ''); l[CM_['Foto']] = url;
+    l[CM_['Situação na base']] = animal ? 'Encontrado na base' : 'NÃO estava na base';
+    sh.appendRow(l);
+    const mv = abaComCab_(ABA.MOV, CAB_MOV);
+    mv.getRange(mv.getLastRow() + 1, 1, movs.length, CAB_MOV.length).setValues(movs);
+    return { ok: true, id: id, encontrado: !!animal };
+  } finally { lock.releaseLock(); }
+}
+
+function listarMedicacoes(pin) {
+  checarPin_(pin);
+  const lim = new Date(); lim.setMonth(lim.getMonth() - 13);
+  const regs = linhas_(ABA.MED, CAB_MED).filter(r => r[CM_['Data']] instanceof Date && r[CM_['Data']] >= lim).map(r => ({
+    id: String(r[CM_['ID']]), data: fmtData_(r[CM_['Data']]), sisbov: String(r[CM_['SISBOV']] || ''), local: String(r[CM_['Local atual']] || ''),
+    causa: String(r[CM_['Causa']] || ''), meds: String(r[CM_['Medicamentos']] || ''), totMl: numBR_(r[CM_['Total mL']]), totDs: numBR_(r[CM_['Total doses']]),
+    obs: String(r[CM_['Observação']] || ''), colaborador: String(r[CM_['Colaborador']] || ''), foto: String(r[CM_['Foto']] || '')
+  }));
+  return { registros: regs, hoje: fmtData_(new Date()) };
+}
+
+/** Saldo de cada item (só administrador). */
+function estoque(senha) {
+  checarAdmin_(senha);
+  const itens = lerItens_(), saldo = {}, ultEnt = {}, aplic30 = {}, lim = new Date(Date.now() - 30 * 864e5), lotes = {};
+  linhas_(ABA.MOV, CAB_MOV).forEach(r => {
+    const id = String(r[CMV['Item ID']]); if (!id) return;
+    const q = numBR_(r[CMV['Quantidade']]); saldo[id] = (saldo[id] || 0) + q;
+    const tipo = String(r[CMV['Tipo']]), dt = r[CMV['Data/hora']];
+    if (tipo === 'ENTRADA' && dt instanceof Date) ultEnt[id] = fmtData_(dt, 'dd/MM/yyyy');
+    if (tipo === 'APLICAÇÃO' && dt instanceof Date && dt >= lim) aplic30[id] = (aplic30[id] || 0) - q;
+    const val = r[CMV['Validade']];
+    if (tipo === 'ENTRADA' && val) (lotes[id] = lotes[id] || []).push({ lote: String(r[CMV['Lote']] || ''), validade: val instanceof Date ? fmtData_(val, 'MM/yyyy') : String(val) });
+  });
+  return { itens: itens.filter(i => i.situacao !== 'INATIVO').map(i => Object.assign(i, { saldo: Math.round((saldo[i.id] || 0) * 100) / 100,
+    ultimaEntrada: ultEnt[i.id] || '', uso30: aplic30[i.id] || 0, lotes: (lotes[i.id] || []).slice(-3) })) };
+}
+
+function salvarItem(senha, it) {
+  checarAdmin_(senha);
+  it = it || {};
+  const nome = String(it.nome || '').trim();
+  if (!nome) throw new Error('Informe o nome do produto.');
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const sh = abaComCab_(ABA.ITENS, CAB_ITENS), itens = lerItens_();
+    let row = -1;
+    if (it.id) { const vals = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 1).getValues(); row = vals.findIndex(r => String(r[0]) === String(it.id)); }
+    if (row < 0 && !it.id && itens.some(i => semAcento_(i.nome) === semAcento_(nome))) throw new Error('Já existe um item com o nome "' + nome + '".');
+    const l = row >= 0 ? sh.getRange(row + 2, 1, 1, CAB_ITENS.length).getValues()[0] : new Array(CAB_ITENS.length).fill('');
+    if (row < 0) { l[CI['ID']] = novoIdItem_(itens); l[CI['Cadastrado em']] = new Date(); l[CI['Origem']] = it.origem || 'Cadastro no app'; l[CI['Cadastrado por']] = it.colaborador || ''; }
+    l[CI['Produto']] = nome; l[CI['Empresa']] = it.empresa || ''; l[CI['Princípio ativo']] = it.principio || ''; l[CI['Categoria']] = it.categoria || '';
+    l[CI['Unidade']] = it.un === 'dose' ? 'dose' : (it.un || 'mL'); l[CI['Tamanhos do frasco']] = it.tamanhos || (it.frasco ? String(it.frasco) : '');
+    l[CI['Frasco padrão']] = numBR_(it.frasco) || ''; l[CI['Estoque mínimo']] = numBR_(it.min) || ''; l[CI['Carência (dias)']] = numBR_(it.carencia) || '';
+    l[CI['Situação']] = it.situacao || 'ATIVO';
+    if (row >= 0) sh.getRange(row + 2, 1, 1, CAB_ITENS.length).setValues([l]); else sh.appendRow(l);
+    return itemObj_(l);
+  } finally { lock.releaseLock(); }
+}
+
+/** Entrada de compra (uma ou várias linhas da mesma nota). O saldo negativo é descontado sozinho, pois o saldo é a soma. */
+function entradaEstoque(senha, d) {
+  checarAdmin_(senha);
+  d = d || {};
+  const id = String(d.idLocal || ('EN' + Date.now())), linhasE = (d.linhas || [d]).filter(x => x && x.itemId && numBR_(x.frascos) > 0);
+  if (!linhasE.length) throw new Error('Informe o item e quantos frascos.');
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const mv = abaComCab_(ABA.MOV, CAB_MOV);
+    if (mv.getLastRow() > 1 && mv.getRange(2, 1, mv.getLastRow() - 1, 1).getValues().some(r => String(r[0]).indexOf(id + '-') === 0)) return { ok: true, jaRecebido: true };
+    const porId = {}; lerItens_().forEach(i => porId[i.id] = i);
+    let url = '';
+    if (d.fotoBase64) {
+      const mae = pastaConfig_('PASTA_FOTOS_ID', 'Controles VB Agro - Fotos'), it = mae.getFoldersByName('Notas fiscais');
+      const pasta = it.hasNext() ? it.next() : mae.createFolder('Notas fiscais');
+      url = pasta.createFile(Utilities.newBlob(Utilities.base64Decode(d.fotoBase64), 'image/jpeg', 'NF_' + String(d.nf || '').replace(/[^0-9A-Za-z-]/g, '') + '_' + Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd_HHmm') + '.jpg')).getUrl();
+    }
+    const agora = new Date();
+    const movs = linhasE.map((x, k) => {
+      const it = porId[x.itemId]; if (!it) throw new Error('Item não encontrado: ' + x.itemId);
+      const tam = numBR_(x.tamanho) || it.frasco || 1, fr = numBR_(x.frascos);
+      return movimento_({ 'ID': id + '-' + (k + 1), 'Data/hora': agora, 'Tipo': 'ENTRADA', 'Item ID': it.id, 'Produto': it.nome, 'Quantidade': fr * tam,
+        'Unidade': it.un, 'Frascos': fr, 'Tamanho do frasco': tam, 'Lote': String(x.lote || ''), 'Validade': String(x.validade || ''),
+        'Nota fiscal': String(d.nf || ''), 'Fornecedor': String(d.fornecedor || ''), 'Colaborador': String(d.colaborador || ''), 'Foto': url, 'Observação': String(d.obs || '') });
+    });
+    mv.getRange(mv.getLastRow() + 1, 1, movs.length, CAB_MOV.length).setValues(movs);
+    return { ok: true, linhas: movs.length };
+  } finally { lock.releaseLock(); }
+}
+
+/** Lê a foto da nota fiscal (OCR do Google Drive, em português) e procura os produtos do cadastro.
+ *  Precisa do serviço avançado "Drive API" ligado no Apps Script (Serviços > + > Drive API). */
+function lerNota(senha, b64) {
+  checarAdmin_(senha);
+  if (!b64) throw new Error('Mande a foto da nota.');
+  if (typeof Drive === 'undefined') throw new Error('Leitura de nota desligada: no Apps Script, abra Serviços (+), escolha "Drive API" e clique em Adicionar.');
+  const blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'nota_ocr.jpg');
+  let docId = '';
+  try {
+    const f = Drive.Files.create({ name: 'nota_ocr_temp', mimeType: 'application/vnd.google-apps.document' }, blob, { ocrLanguage: 'pt' });
+    docId = f.id;
+  } catch (e) {
+    const f = Drive.Files.insert({ title: 'nota_ocr_temp', mimeType: 'application/vnd.google-apps.document' }, blob, { ocr: true, ocrLanguage: 'pt' });
+    docId = f.id;
+  }
+  let texto = '';
+  try { texto = DocumentApp.openById(docId).getBody().getText(); } finally { try { DriveApp.getFileById(docId).setTrashed(true); } catch (e) {} }
+  const linhas = texto.split(/\n+/).map(t => t.trim()).filter(String);
+  const itens = lerItens_().filter(i => i.situacao !== 'INATIVO');
+  const chave = n => semAcento_(n).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const achados = [], usados = {};
+  linhas.forEach(t => {
+    const lt = ' ' + chave(t) + ' ';
+    itens.forEach(i => {
+      if (usados[i.id]) return;
+      const k = chave(i.nome), palavras = k.split(' ').filter(p => p.length >= 3 && !/^\d+$/.test(p));
+      const ok = lt.indexOf(' ' + k + ' ') >= 0 || (palavras.length && palavras.every(p => lt.indexOf(p) >= 0));
+      if (!ok) return;
+      usados[i.id] = 1;
+      const nums = (t.match(/\d+[.,]?\d*/g) || []).map(numBR_).filter(n => n > 0 && n < 100000);
+      const ml = (t.match(/(\d+)\s*(ml|mL|ML)/) || [])[1];
+      achados.push({ itemId: i.id, nome: i.nome, un: i.un, frasco: i.frasco, linha: t, tamanho: ml ? Number(ml) : (i.frasco || ''), qtdSugerida: '' , numeros: nums.slice(0, 6) });
+    });
+  });
+  const nf = (texto.match(/N[º°o.]?\s*:?\s*(\d{3}[.\d]*)/i) || [])[1] || '';
+  return { texto: linhas.slice(0, 200).join('\n'), achados: achados, nf: nf.replace(/\./g, '') };
 }
 
 /* ===================== ATUALIZAÇÃO DO ATIVO (pasta do Drive) ===================== */
@@ -483,8 +738,54 @@ function gravarBase_(lido, arquivo, origem) {
   return lido.dados.length;
 }
 
-/** Agendado de hora em hora: arquivo novo na pasta "Atualizar ativo" vira a base de animais. */
+/** Lê o ativo da planilha do app de mortes (só leitura: nada é alterado lá).
+ *  Só copia quando o app de mortes importou um ativo novo. */
+function sincronizarComMortes_(forcar) {
+  const id = String(garantirConfig_().PLANILHA_MORTES_ID || '').trim();
+  if (!id) return 'sem planilha do app de mortes';
+  const ss = SpreadsheetApp.openById(id);
+  const h = ss.getSheetByName('Historico_Importacao'), an = ss.getSheetByName('Animais');
+  if (!h || !an || an.getLastRow() < 2) return 'app de mortes sem ativo';
+  const ult = h.getLastRow() > 1 ? h.getRange(h.getLastRow(), 1, 1, 3).getDisplayValues()[0] : ['', '', String(an.getLastRow() - 1)];
+  const assinatura = ult.join('|');
+  const props = PropertiesService.getScriptProperties();
+  if (!forcar && props.getProperty('ASSINATURA_MORTES') === assinatura) return 'nada novo';
+  const vals = an.getRange(1, 1, an.getLastRow(), an.getLastColumn()).getDisplayValues();
+  const cab = vals[0].map(v => String(v).trim());
+  const nCol = cab.filter(String).length || cab.length;
+  const ib = detectarColunaBrinco_(cab, lerConfig_().COLUNA_BRINCO);
+  const dados = vals.slice(1).map(r => r.slice(0, nCol)).filter(r => String(r[ib] || '').trim());
+  if (!dados.length) return 'app de mortes sem animais';
+  const total = gravarBase_({ cab: cab.slice(0, nCol), dados: dados }, (ult[1] || 'Ativo') + ' (do app de mortes)', 'App de mortes');
+  props.setProperty('ASSINATURA_MORTES', assinatura);
+  const para = String(lerConfig_().EMAIL_AVISOS || '').split(/[,;\s]+/).filter(e => /@/.test(e)).join(',');
+  if (para) MailApp.sendEmail({ to: para, subject: '✅ Controles VB Agro: base atualizada pelo app de mortes (' + total.toLocaleString('pt-BR') + ' animais)', name: 'Controles VB Agro',
+    htmlBody: '<p>O app de mortes importou o ativo <b>' + escHtml_(ult[1] || '') + '</b> e a base do <b>Controles VB Agro</b> foi atualizada junto: ' + total.toLocaleString('pt-BR') + ' animais.</p>' });
+  return total;
+}
+
+/** Rode no editor para copiar agora o ativo do app de mortes (sem esperar a hora cheia). */
+function puxarAtivoDoAppDeMortes() {
+  const r = sincronizarComMortes_(true);
+  try { SpreadsheetApp.getUi().alert('Base de animais: ' + r); } catch (e) { /* fora da planilha */ }
+  return r;
+}
+
+/** Agendado de hora em hora. 1º) arquivo novo na pasta "Atualizar ativo" deste app (uso eventual);
+ *  2º) se não tiver, confere se o app de mortes importou um ativo novo e copia. */
 function verificarPastaAtivo() {
+  const temArquivo = (function () {
+    const it = pastaConfig_('PASTA_ATIVO_ID', 'Controles VB Agro - Atualizar ativo').getFiles();
+    while (it.hasNext()) { if (!it.next().isTrashed()) return true; }
+    return false;
+  })();
+  if (!temArquivo) {
+    try { return sincronizarComMortes_(false); } catch (e) { console.log('Ativo do app de mortes: ' + e.message); return 'erro: ' + e.message; }
+  }
+  return importarPastaAtivo_();
+}
+
+function importarPastaAtivo_() {
   const pasta = pastaConfig_('PASTA_ATIVO_ID', 'Controles VB Agro - Atualizar ativo');
   const subs = pasta.getFoldersByName('Já importados');
   const feitos = subs.hasNext() ? subs.next() : pasta.createFolder('Já importados');
