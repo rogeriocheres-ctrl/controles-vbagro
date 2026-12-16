@@ -187,7 +187,7 @@
 
   /* ===== identidade Fortaleza do Guaporé ===== */
   .capa { background: #ffffff !important; color: #2b2b2b !important; }
-  .capa .logo-capa { width: 230px; max-width: 64vw; height: auto; }
+  .capa .icones-capa { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 34px; font-size: 64px; line-height: 1; }
   .capa .unid { color: var(--verde) !important; margin-top: 18px !important; font-size: 17px !important; }
   .capa .linha { background: #aaabad !important; }
   .capa .sis { color: #555 !important; }
@@ -249,7 +249,7 @@
   .menu-bt { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; background: #fff; border: 2px solid var(--linha);
     border-radius: 20px; padding: 18px 16px; font: inherit; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.04); }
   .menu-bt:active { border-color: var(--verde); background: var(--verde-claro); }
-  .menu-bt .ic { width: 62px; height: 62px; border-radius: 16px; background: var(--verde-claro); font-size: 32px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .menu-bt .ic { width: 62px; height: 62px; background: none; font-size: 44px; display: flex; align-items: center; justify-content: center; flex: none; }
   .menu-bt b { font-size: 20px; display: block; } .menu-bt small { color: var(--cinza); font-size: 15px; }
   .menu-bt.breve { opacity: .65; } .menu-bt .tag { background: #fef0c7; color: #93370d; font-size: 12px; font-weight: 800; border-radius: 99px; padding: 2px 8px; margin-left: 6px; }
   .passo { background: #fff; border: 1px solid var(--linha); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
@@ -282,6 +282,10 @@
   .nota-linha .txt { font-size: 12px; color: var(--cinza); margin-top: 4px; word-break: break-word; }
   .tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
   .tres input, .duas input, .duas select { margin: 0; }
+  .resumo-l { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linha); }
+  .resumo-l .rot { font-size: 12px; font-weight: 700; color: var(--cinza); text-transform: uppercase; letter-spacing: .03em; }
+  .resumo-l b { display: block; font-size: 17px; word-break: break-word; }
+  .resumo-l .ed { background: none; border: 1.5px solid var(--verde2); color: var(--verde); border-radius: 10px; padding: 8px 12px; font: 700 14px inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
   .anim { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--linha); border-radius: 14px; padding: 8px; margin: 8px 0; }
   .anim img { width: 74px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; background: #eee; }
   .anim .t { flex: 1; min-width: 0; } .anim .t b { font-size: 16px; word-break: break-all; } .anim .t div { font-size: 13.5px; color: var(--cinza); }
@@ -298,7 +302,7 @@
 <body>
 
 <div class="capa" id="capa" onclick="fecharCapa()">
-  <img class="logo-capa" src="./logo-completa.png" alt="Fortaleza do Guaporé Agropastoril">
+  <div class="icones-capa" aria-hidden="true"><span>🔁</span><span>💉</span><span>🔎</span><span>📦</span></div>
   <div class="unid">Confinamento Galerinha</div>
   <div class="linha"></div>
   <div class="sis">Controles VB Agro</div>
@@ -350,7 +354,8 @@
     </div>
     <div id="tr-pd" style="display:none">
       <div class="card animal-sel"><div><div class="rot">ANIMAL</div><b id="tr-brinco"></b><div class="nota" id="tr-local" style="margin-top:2px"></div></div>
-        <button class="btn sec mini-b" style="width:auto;margin:0" onclick="trocarAnimal()">Trocar</button></div>
+        <button class="btn sec mini-b" id="tr-trocar" style="width:auto;margin:0" onclick="trocarAnimal()">Trocar</button></div>
+      <div class="aviso" id="tr-editando" style="display:none;margin-top:8px">✏️ Corrigindo um lançamento já salvo. Mude o que precisar e salve.</div>
       <div class="passo"><h3><span class="n">2</span>Pasto de destino *</h3><div class="chips grande" id="tr-destinos"></div></div>
       <div class="passo" id="tr-pm" style="display:none"><h3><span class="n">3</span>Motivo *</h3><div class="chips grande" id="tr-motivos"></div>
         <input type="text" id="tr-obs" placeholder="Observação (opcional)" style="margin-top:10px" oninput="S.t.obs=this.value;guardarRascunho()"></div>
@@ -388,7 +393,8 @@
     </div>
     <div id="md-pd" style="display:none">
       <div class="card animal-sel"><div><div class="rot">ANIMAL</div><b id="md-brinco"></b><div class="nota" id="md-local" style="margin-top:2px"></div></div>
-        <button class="btn sec mini-b" style="width:auto;margin:0" onclick="trocarAnimalMed()">Trocar</button></div>
+        <button class="btn sec mini-b" id="md-trocar" style="width:auto;margin:0" onclick="trocarAnimalMed()">Trocar</button></div>
+      <div class="aviso" id="md-editando" style="display:none;margin-top:8px">✏️ Corrigindo um lançamento já salvo. Mude o que precisar e salve.</div>
       <div class="passo"><h3><span class="n">2</span>Por que está medicando? *</h3><div class="chips grande" id="md-causas"></div></div>
       <div class="passo" id="md-p3" style="display:none"><h3><span class="n">3</span>Medicamentos aplicados *</h3>
         <div id="md-lista"></div>
@@ -794,6 +800,8 @@ function desenharTransf() {
     return lista.map(function (v, i) { return '<button class="chip' + (v === atual ? ' sel' : '') + '" onclick="' + fn + '(' + i + ')">' + esc(v) + '</button>'; }).join('');
   };
   $('tr-brinco').textContent = a.brinco;
+  $('tr-trocar').style.display = S.t.editId ? 'none' : ''; $('tr-editando').style.display = S.t.editId ? 'block' : 'none';
+  $('tr-fin').textContent = S.t.editId ? '✔ Salvar correção' : '✔ Finalizar transferência';
   $('tr-local').textContent = a.naBase ? 'Está em: ' + (a.local || 'sem local') : '⚠ Não está no ativo';
   $('tr-destinos').innerHTML = ch(listaDestinos(), S.t.destino, 'escolherDestino');
   $('tr-pm').style.display = S.t.destino ? 'block' : 'none';
@@ -804,7 +812,7 @@ function desenharTransf() {
 function escolherDestino(i) { S.t.destino = listaDestinos()[i]; guardarRascunho(); desenharTransf(); }
 function escolherMotivo(i) { S.t.motivo = listaMotivos()[i]; guardarRascunho(); desenharTransf(); }
 function trocarAnimal() { S.t.animal = null; guardarRascunho(); desenharTransf(); $('tr-num').value = ''; }
-function cancelarTransf() { S.t = null; CM.kv.set('rascunho', null); irPara('t-inicio'); }
+function cancelarTransf() { var ed = S.t && S.t.editId; S.t = null; CM.kv.set('rascunho', null); irPara(ed ? 't-hist' : 't-inicio'); }
 
 /* --- qualidade da foto: nitidez (variação do laplaciano) e luz --- */
 function qualidadeFoto(img) {
@@ -956,8 +964,21 @@ function concluirTransf() {
   if (!t.animal) return toast('Escolha o animal (passo 1).', 4000);
   if (!t.destino) return toast('Escolha o pasto de destino (passo 2).', 4000);
   if (!t.motivo) return toast('Escolha o motivo (passo 3).', 4000);
-  gravarTransf();
+  var a = t.animal;
+  modal('<h2>Confira antes de salvar</h2>' +
+    linhaResumo('Animal', a.brinco + (a.naBase ? '' : ' (não está no ativo)'), t.editId ? '' : 'fecharModal();trocarAnimal()') +
+    linhaResumo('Está em', a.local || 'sem local', '') +
+    linhaResumo('Vai para (pasto)', t.destino, 'fecharModal();rolarPara(\'tr-destinos\')') +
+    linhaResumo('Motivo', t.motivo, 'fecharModal();rolarPara(\'tr-motivos\')') +
+    (t.obs ? linhaResumo('Observação', t.obs, 'fecharModal();rolarPara(\'tr-obs\')') : '') +
+    '<button class="btn" onclick="fecharModal();S.t.editId?salvarCorrecaoTransf():gravarTransf()">✔ Está certo, salvar</button>' +
+    '<button class="btn sec" onclick="fecharModal()">✏️ Corrigir</button>');
 }
+function linhaResumo(rot, val, acao) {
+  return '<div class="resumo-l"><div><div class="rot">' + esc(rot) + '</div><b>' + esc(val) + '</b></div>' +
+    (acao ? '<button class="ed" onclick="' + acao + '">Alterar</button>' : '') + '</div>';
+}
+function rolarPara(id) { var e = $(id); if (e) { e.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (e.tagName === 'INPUT') setTimeout(function () { e.focus(); }, 300); } }
 async function gravarTransf() {
   var t = S.t, a = t.animal, dia = hojeISO();
   carregando(true, 'Guardando…');
@@ -1035,6 +1056,8 @@ function desenharMed() {
   $('md-pd').style.display = a ? 'block' : 'none';
   if (!a) { $('md-achados').innerHTML = ''; return; }
   $('md-brinco').textContent = a.brinco;
+  $('md-trocar').style.display = S.m.editId ? 'none' : ''; $('md-editando').style.display = S.m.editId ? 'block' : 'none';
+  $('md-fin').textContent = S.m.editId ? '✔ Salvar correção' : '✔ Finalizar medicação';
   $('md-local').textContent = a.naBase ? 'Está em: ' + (a.local || 'sem local') : '⚠ Não está no ativo';
   $('md-causas').innerHTML = listaCausas().map(function (v, i) { return '<button class="chip' + (v === S.m.causa ? ' sel' : '') + '" onclick="escolherCausa(' + i + ')">' + esc(v) + '</button>'; }).join('');
   $('md-p3').style.display = S.m.causa ? 'block' : 'none';
@@ -1053,7 +1076,7 @@ function conferirMed() {
 function escolherCausa(i) { S.m.causa = listaCausas()[i]; guardarRascunhoMed(); desenharMed(); }
 function trocarAnimalMed() { S.m.animal = null; guardarRascunhoMed(); desenharMed(); $('md-num').value = ''; }
 function tirarMed(i) { S.m.meds.splice(i, 1); guardarRascunhoMed(); desenharMed(); }
-function cancelarMed() { S.m = null; CM.kv.set('rascunhoMed', null); irPara('t-inicio'); }
+function cancelarMed() { var ed = S.m && S.m.editId; S.m = null; CM.kv.set('rascunhoMed', null); irPara(ed ? 't-hist' : 't-inicio'); }
 
 /* busca de medicamento */
 function abrirBuscaMed() {
@@ -1105,7 +1128,22 @@ function concluirMed() {
   if (!m.causa) return toast('Escolha a causa (passo 2).', 4000);
   if (!m.meds.length) return toast('Adicione pelo menos um medicamento.', 4000);
   if (m.meds.some(function (x) { return numQ(x.qtd) <= 0; })) return toast('Coloque a quantidade de cada medicamento.', 4000);
-  gravarMed();
+  var a = m.animal;
+  modal('<h2>Confira antes de salvar</h2>' +
+    linhaResumo('Animal', a.brinco + (a.naBase ? ' · ' + (a.local || 'sem local') : ' (não está no ativo)'), m.editId ? '' : 'fecharModal();trocarAnimalMed()') +
+    linhaResumo('Causa', m.causa, 'fecharModal();rolarPara(\'md-causas\')') +
+    m.meds.map(function (x, i) {
+      return linhaResumo(i === 0 ? 'Medicamentos' : '', x.nome + ': ' + String(numQ(x.qtd)).replace('.', ',') + ' ' + nomeUn(x.un, numQ(x.qtd)) + (x.pend ? ' (novo)' : ''),
+        'fecharModal();editarQtdMed(' + i + ')');
+    }).join('') +
+    (m.obs ? linhaResumo('Observação', m.obs, 'fecharModal();rolarPara(\'md-obs\')') : '') +
+    '<button class="btn sec" style="margin-top:12px" onclick="fecharModal();abrirBuscaMed()">＋ Faltou um medicamento</button>' +
+    '<button class="btn" onclick="fecharModal();S.m.editId?salvarCorrecaoMed():gravarMed()">✔ Está certo, salvar</button>' +
+    '<button class="btn link" onclick="fecharModal()">✏️ Corrigir</button>');
+}
+function editarQtdMed(i) {
+  var ins = document.querySelectorAll('#md-lista input'), e = ins[i];
+  if (e) { e.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { e.focus(); e.select(); }, 300); }
 }
 async function gravarMed() {
   var m = S.m, a = m.animal, dia = hojeISO();
@@ -1171,9 +1209,39 @@ async function desenharHistMed() {
   }).join('');
   S._medL = l.slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; });
   $('h-lista').innerHTML = pendHtml + (S._medL.length ? S._medL.map(function (r) {
-    return '<div class="lote"><div class="l1"><span>' + esc(r.sisbov) + '</span><span>' + esc(r.causa) + '</span></div>' +
+    return '<div class="lote" onclick="verMed(\'' + esc(r.id) + '\')"><div class="l1"><span>' + esc(r.sisbov) + '</span><span>' + esc(r.causa) + '</span></div>' +
       '<div class="l2">' + fmtBR(r.data) + ' · ' + esc(r.meds) + ' · ' + esc(r.colaborador) + '</div></div>';
   }).join('') : (S.histM ? '<div class="vazio">Nenhuma medicação no período.</div>' : '<div class="vazio">Carregando…</div>'));
+}
+function verMed(id) {
+  var r = (S._medL || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  modal('<h2>💉 ' + esc(r.sisbov) + '</h2>' +
+    '<div class="card dados"><span>Data</span><b>' + fmtBR(r.data) + '</b><span>Local</span><b>' + esc(r.local || '-') + '</b><span>Causa</span><b>' + esc(r.causa) + '</b>' +
+    '<span>Medicamentos</span><b>' + esc(r.meds).replace(/; /g, '<br>') + '</b>' + (r.obs ? '<span>Observação</span><b>' + esc(r.obs) + '</b>' : '') +
+    '<span>Lançado por</span><b>' + esc(r.colaborador) + '</b></div>' +
+    (podeMexer(r) ? '<button class="btn" onclick="corrigirMed(\'' + esc(r.id) + '\')">✏️ Editar</button>' +
+      '<button class="btn sec" style="border-color:#b42318;color:#b42318" onclick="pedirExclusao(\'m\',\'' + esc(r.id) + '\',\'' + esc(r.sisbov) + '\')">🗑 Excluir</button>'
+      : '<p class="nota">Só quem lançou (ou o administrador) pode editar ou excluir.</p>') +
+    '<button class="btn link" onclick="fecharModal()">Fechar</button>');
+}
+function corrigirMed(id) {
+  var r = (S._medL || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  fecharModal(); S._alvo = 'md';
+  var porId = {}; (S.cat || []).forEach(function (c) { porId[c.id] = c; });
+  var meds = (r.itens && r.itens.length ? r.itens : partesMeds(r.meds).map(function (p) { return { id: '', nome: p.nome, qtd: p.q, un: /dose/.test(p.un) ? 'dose' : p.un }; }))
+    .map(function (x) { var c = porId[x.id] || {}; return { id: x.id, nome: x.nome, un: x.un || c.un || 'mL', principio: c.principio || '', categoria: c.categoria || '', qtd: String(x.qtd).replace('.', ',') }; });
+  S.m = { id: 'ED' + id, editId: id, animal: animalParaEdicao(r.sisbov, r.local), causa: r.causa, meds: meds, obs: r.obs || '', inicio: agoraLocal() };
+  guardarRascunhoMed(); irPara('t-med');
+}
+async function salvarCorrecaoMed() {
+  if (!online()) return toast('Para corrigir um lançamento já enviado precisa de internet.', 4500);
+  var m = S.m; carregando(true, 'Salvando a correção…');
+  try {
+    await CM.api('editarMedicacao', { pin: S.pin, senha: S.admin ? S.admSenha : '', dados: { id: m.editId, causa: m.causa, observacao: m.obs || '', colaborador: S.nome,
+      itens: m.meds.map(function (x) { return { id: x.id, nome: x.nome, qtd: numQ(x.qtd), un: x.un }; }) } });
+    carregando(false); S.m = null; CM.kv.set('rascunhoMed', null); S.histM = null; toast('✔ Medicação corrigida.', 3500);
+    S.histTipo = 'm'; irPara('t-hist');
+  } catch (e) { carregando(false); toast(e.message, 6000); }
 }
 function nomeArqMed(ext) { var iv = intervalo(S.periodo); return 'Medicacoes_' + (S.causaF ? S.causaF.replace(/[^A-Za-zÀ-ú0-9]+/g, '_') + '_' : '') + iv[0] + '_a_' + iv[1] + '.' + ext; }
 async function excelMed() {
@@ -1568,8 +1636,52 @@ async function desenharHist() {
 function verLote(i) {
   var g = S._lotes[i];
   modal('<h2>' + esc(g.destino) + ' · ' + g.itens.length + ' animal(is)</h2><p class="nota">' + fmtBR(g.data) + ' · ' + esc(g.motivo) + ' · ' + esc(g.colaborador) + '</p>' +
-    g.itens.map(function (r) { return '<div class="reg"><div><b>' + esc(r.sisbov) + '</b><div class="d">' + esc(r.local || '-') + ' → ' + esc(r.destino) + (r.foto ? ' · <a href="' + esc(r.foto) + '" target="_blank" rel="noopener">foto</a>' : '') + '</div></div></div>'; }).join('') +
+    g.itens.map(function (r) {
+      return '<div class="reg" style="flex-wrap:wrap"><div><b>' + esc(r.sisbov) + '</b><div class="d">' + esc(r.local || '-') + ' → ' + esc(r.destino) + ' · ' + esc(r.motivo) +
+        (r.obs ? ' · ' + esc(r.obs) : '') + (r.foto ? ' · <a href="' + esc(r.foto) + '" target="_blank" rel="noopener">foto</a>' : '') + '</div></div>' +
+        (podeMexer(r) ? '<div style="display:flex;gap:6px"><button class="btn sec mini" onclick="corrigirTransf(\'' + esc(r.id) + '\')">✏️ Editar</button>' +
+          '<button class="btn sec mini" style="border-color:#b42318;color:#b42318" onclick="pedirExclusao(\'t\',\'' + esc(r.id) + '\',\'' + esc(r.sisbov) + '\')">🗑 Excluir</button></div>' : '') + '</div>';
+    }).join('') +
+    (g.itens.some(podeMexer) ? '' : '<p class="nota">Só quem lançou (ou o administrador) pode editar ou excluir.</p>') +
     '<button class="btn sec" onclick="fecharModal()">Fechar</button>');
+}
+function podeMexer(r) { return S.admin || (r.colaborador && semAcento(r.colaborador) === semAcento(S.nome)); }
+function animalParaEdicao(sisbov, local) {
+  var b = S.base, linha = b ? b.linhas.filter(function (x) { return CM.normBrinco(x[b.idx]) === CM.normBrinco(sisbov); })[0] : null;
+  var d = linha ? dadosAnimal(linha) : { brinco: sisbov };
+  return { brinco: sisbov, naBase: !!linha, local: local || d.baia || '', dados: d, foto: '', hora: agoraLocal() };
+}
+function corrigirTransf(id) {
+  var r = ((S.hist && S.hist.registros) || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  fecharModal(); S._alvo = 'tr';
+  S.t = { editId: id, loteId: r.lote || id, animal: animalParaEdicao(r.sisbov, r.local), destino: r.destino, motivo: r.motivo, obs: r.obs || '', inicio: agoraLocal() };
+  guardarRascunho(); irPara('t-transf');
+}
+async function salvarCorrecaoTransf() {
+  if (!online()) return toast('Para corrigir um lançamento já enviado precisa de internet.', 4500);
+  var t = S.t; carregando(true, 'Salvando a correção…');
+  try {
+    await CM.api('editarTransferencia', { pin: S.pin, senha: S.admin ? S.admSenha : '', dados: { id: t.editId, destino: t.destino, motivo: t.motivo, observacao: t.obs || '', colaborador: S.nome } });
+    carregando(false); S.t = null; CM.kv.set('rascunho', null); S.hist = null; toast('✔ Transferência corrigida.', 3500);
+    S.histTipo = 't'; irPara('t-hist');
+  } catch (e) { carregando(false); toast(e.message, 6000); }
+}
+function pedirExclusao(tipo, id, sisbov) {
+  modal('<h2>🗑 Excluir lançamento?</h2><p>Animal <b>' + esc(sisbov) + '</b>. ' + (tipo === 'm' ? 'Os medicamentos voltam para o estoque.' : '') + '</p>' +
+    '<label for="ex-mot">Por que está excluindo? *</label><input type="text" id="ex-mot" placeholder="Ex.: lancei no animal errado">' +
+    '<button class="btn" style="background:#b42318;border-color:#b42318" onclick="excluirReg(\'' + tipo + '\',\'' + esc(id) + '\')">🗑 Sim, excluir</button>' +
+    '<button class="btn sec" onclick="fecharModal()">Não, voltar</button>');
+  setTimeout(function () { $('ex-mot').focus(); }, 200);
+}
+async function excluirReg(tipo, id) {
+  var mot = ($('ex-mot').value || '').trim(); if (!mot) return toast('Escreva o motivo da exclusão.');
+  if (!online()) return toast('Para excluir precisa de internet.', 4000);
+  carregando(true, 'Excluindo…');
+  try {
+    await CM.api('excluirLancamento', { pin: S.pin, senha: S.admin ? S.admSenha : '', dados: { tipo: tipo, id: id, motivo: mot, colaborador: S.nome } });
+    carregando(false); fecharModal(); toast('✔ Lançamento excluído.', 3500);
+    if (tipo === 'm') { S.histM = null; carregarHistMed(true); } else { S.hist = null; carregarHist(true); }
+  } catch (e) { carregando(false); toast(e.message, 6000); }
 }
 function nomeArq(ext) {
   var iv = intervalo(S.periodo);
