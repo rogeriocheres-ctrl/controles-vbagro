@@ -254,7 +254,16 @@
   .menu-bt.breve { opacity: .65; } .menu-bt .tag { background: #fef0c7; color: #93370d; font-size: 12px; font-weight: 800; border-radius: 99px; padding: 2px 8px; margin-left: 6px; }
   .passo { background: #fff; border: 1px solid var(--linha); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
   .passo h3 { margin: 0 0 10px; font-size: 17px; } .passo h3 .n { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: var(--verde); color: #fff; align-items: center; justify-content: center; font-size: 14px; margin-right: 6px; }
-  .chips.grande .chip { font-size: 16px; padding: 10px 14px; }
+  .chips.grande { flex-wrap: wrap; overflow: visible; }
+  .chips.grande .chip { font-size: 16px; padding: 12px 14px; }
+  .animal-sel { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--verde-claro); border-color: #b9dcc8; }
+  .animal-sel .rot { font-size: 12px; font-weight: 700; color: var(--verde); }
+  .animal-sel b { font-size: 20px; word-break: break-all; }
+  .onde { text-align: center; padding: 20px 14px; }
+  .onde .rot { font-size: 13px; font-weight: 700; color: var(--cinza); letter-spacing: .03em; }
+  .onde .baia-g { font-size: 40px; font-weight: 800; color: var(--verde); line-height: 1.15; margin-top: 4px; word-break: break-word; }
+  .dados { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 15px; }
+  .dados span { color: var(--cinza); } .dados b { word-break: break-word; }
   .anim { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--linha); border-radius: 14px; padding: 8px; margin: 8px 0; }
   .anim img { width: 74px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; background: #eee; }
   .anim .t { flex: 1; min-width: 0; } .anim .t b { font-size: 16px; word-break: break-all; } .anim .t div { font-size: 13.5px; color: var(--cinza); }
@@ -304,32 +313,52 @@
     <div class="menu" id="menu"></div>
   </section>
 
-  <!-- TRANSFERÊNCIA -->
+  <!-- TRANSFERÊNCIA: 1 animal → 2 pasto → 3 motivo -->
   <section class="tela" id="t-transf">
     <h2>🔁 Transferência / Rejeição</h2>
-    <div class="passo"><h3><span class="n">1</span>Para onde vão?</h3><div class="chips grande" id="tr-destinos"></div></div>
-    <div class="passo"><h3><span class="n">2</span>Motivo</h3><div class="chips grande" id="tr-motivos"></div>
-      <input type="text" id="tr-obs" placeholder="Observação (opcional)" style="margin-top:10px" oninput="S.t.obs=this.value;guardarRascunho()"></div>
-    <div class="passo"><h3><span class="n">3</span>Fotografe o brinco de cada animal</h3>
-      <p class="nota" style="margin-top:0">Chegue perto, com o número grande e o código de barras aparecendo bem. Uma foto por animal.</p>
-      <div class="grande-par">
-        <button class="btn grande" onclick="document.getElementById('tr-foto').click()"><span class="ico">📷</span>Foto do brinco<small>próximo animal</small></button>
-        <button class="btn grande galeria" onclick="document.getElementById('tr-foto-gal').click()"><span class="ico">🖼️</span>Da galeria<small>foto já tirada</small></button>
+    <div id="tr-pa">
+      <div class="passo"><h3><span class="n">1</span>Qual é o animal?</h3>
+        <div class="grande-par">
+          <button class="btn grande" onclick="document.getElementById('tr-foto').click()"><span class="ico">📷</span>Foto do brinco<small>lê o número</small></button>
+          <button class="btn grande galeria" onclick="document.getElementById('tr-foto-gal').click()"><span class="ico">🖼️</span>Da galeria<small>foto já tirada</small></button>
+        </div>
+        <input type="file" id="tr-foto" accept="image/*" capture="environment" style="display:none" onchange="fotoAnimal(this)">
+        <input type="file" id="tr-foto-gal" accept="image/*" style="display:none" onchange="fotoAnimal(this)">
+        <label for="tr-num">Ou digite o número do brinco</label>
+        <div class="linha-busca"><input type="search" id="tr-num" inputmode="numeric" placeholder="Ex.: 3456" onkeydown="if(event.key==='Enter')buscarDigitado()">
+          <button class="btn" onclick="buscarDigitado()">Buscar</button></div>
+        <div id="tr-achados"></div>
       </div>
-      <input type="file" id="tr-foto" accept="image/*" capture="environment" style="display:none" onchange="fotoAnimal(this)">
-      <input type="file" id="tr-foto-gal" accept="image/*" style="display:none" onchange="fotoAnimal(this)">
-      <div id="tr-lista"></div>
     </div>
-    <div class="contador"><div><b id="tr-n">0</b> animal(is)<div style="font-size:13px;opacity:.85" id="tr-resumo">escolha o destino</div></div>
-      <button class="btn" onclick="concluirTransf()">✔ Concluir</button></div>
-    <button class="btn link" onclick="cancelarTransf()">Cancelar esta transferência</button>
+    <div id="tr-pd" style="display:none">
+      <div class="card animal-sel"><div><div class="rot">ANIMAL</div><b id="tr-brinco"></b><div class="nota" id="tr-local" style="margin-top:2px"></div></div>
+        <button class="btn sec mini-b" style="width:auto;margin:0" onclick="trocarAnimal()">Trocar</button></div>
+      <div class="passo"><h3><span class="n">2</span>Pasto de destino *</h3><div class="chips grande" id="tr-destinos"></div></div>
+      <div class="passo" id="tr-pm" style="display:none"><h3><span class="n">3</span>Motivo *</h3><div class="chips grande" id="tr-motivos"></div>
+        <input type="text" id="tr-obs" placeholder="Observação (opcional)" style="margin-top:10px" oninput="S.t.obs=this.value;guardarRascunho()"></div>
+      <button class="btn" id="tr-fin" onclick="concluirTransf()">✔ Finalizar transferência</button>
+      <p class="nota" style="text-align:center">Pasto e motivo são obrigatórios.</p>
+    </div>
+    <button class="btn link" onclick="cancelarTransf()">Cancelar</button>
   </section>
 
   <!-- TRANSFERÊNCIA CONCLUÍDA -->
   <section class="tela" id="t-ok">
     <div class="sucesso"><div class="ico">✅</div><h2 id="ok-tit">Transferência registrada</h2><p id="ok-txt" style="font-size:18px"></p><div id="ok-estado" class="suc-estado"></div></div>
-    <button class="btn" onclick="novaTransf()">🔁 Nova transferência</button>
+    <h3>Dados do animal</h3>
+    <div class="card dados" id="ok-dados"></div>
+    <button class="btn" onclick="novaTransf()">🔁 Transferir outro animal</button>
     <button class="btn sec" onclick="irPara('t-inicio')">Voltar ao início</button>
+  </section>
+
+  <!-- CONSULTAR ANIMAL (só digitação, só leitura) -->
+  <section class="tela" id="t-consulta">
+    <h2>🔎 Consultar animal</h2>
+    <label for="co-num" style="margin-top:0">Digite o número do animal</label>
+    <div class="linha-busca"><input type="search" id="co-num" inputmode="numeric" placeholder="Ex.: 3456" onkeydown="if(event.key==='Enter')consultar()">
+      <button class="btn" onclick="consultar()">Buscar</button></div>
+    <div id="co-res"></div>
+    <p class="nota" id="co-base"></p>
   </section>
 
   <!-- HISTÓRICO DE TRANSFERÊNCIAS -->
@@ -378,7 +407,7 @@
 <script src="comum.js"></script>
 <script>
 /* ===================== Controles VB Agro — Fazenda Fortaleza do Guaporé =====================
- * Tela inicial com as atividades: Transferência/Rejeição (pronta), Medicação e Almoxarifado (em montagem).
+ * Tela inicial com as atividades: Transferência/Rejeição e Consultar animal (prontas), Medicação e Almoxarifado (em montagem).
  * Mesmo servidor, PIN, colaboradores e base de animais do app de mortes. Funciona sem internet. */
 var S = { pin: '', nome: '', cfg: null, base: null, admin: false, t: null, hist: null, periodo: 'mes', destinoF: '', bloqueado: false };
 var LIB = './lib/';
@@ -412,7 +441,7 @@ function fecharCapaDepois() { setTimeout(fecharCapa, Math.max(0, 1800 - (Date.no
 
 function mostrar(id) {
   document.querySelectorAll('.tela').forEach(function (t) { t.classList.toggle('ativa', t.id === id); });
-  var nav = { 't-inicio': 'nav-inicio', 't-transf': 'nav-inicio', 't-ok': 'nav-inicio', 't-hist': 'nav-hist', 't-envios': 'nav-envios' }[id];
+  var nav = { 't-inicio': 'nav-inicio', 't-transf': 'nav-inicio', 't-ok': 'nav-inicio', 't-consulta': 'nav-inicio', 't-hist': 'nav-hist', 't-envios': 'nav-envios' }[id];
   document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('ativo', b.id === nav); });
   document.querySelector('nav').style.display = id === 't-entrada' ? 'none' : 'flex';
   $('status').style.display = id === 't-entrada' ? 'none' : 'flex';
@@ -425,6 +454,7 @@ function irPara(id) {
   if (id === 't-envios') desenharFila();
   if (id === 't-hist') carregarHist();
   if (id === 't-transf') desenharTransf();
+  if (id === 't-consulta') abrirConsulta();
 }
 function aplicarCfg() {
   $('h-sub').textContent = 'Fazenda ' + nomeFazenda() + (S.nome ? ' · ' + S.nome : '');
@@ -448,8 +478,9 @@ async function iniciarApp() {
   S.cfg = (await CM.kv.get('cfg')) || null;
   S.base = (await CM.kv.get('base')) || null;
   S.t = (await CM.kv.get('rascunho')) || null;
+  if (S.t && !('animal' in S.t)) S.t = null; // rascunho do formato antigo
   if (S.cfg && S.nome && S.base) {
-    await atualizarStatus(); aplicarCfg(); irPara(S.t && S.t.animais && S.t.animais.length ? 't-transf' : 't-inicio'); fecharCapaDepois();
+    await atualizarStatus(); aplicarCfg(); irPara(S.t && S.t.animal ? 't-transf' : 't-inicio'); fecharCapaDepois();
     conferirBloqueio();
     atualizarDoServidor();
   } else {
@@ -545,7 +576,7 @@ function conferirColaborador() {
 /* ======================= Versão nova do app ======================= */
 /** Recarrega para usar a versão nova assim que ninguém estiver no meio de um lançamento. */
 function recarregarQuandoPuder() {
-  var ocupado = $('t-registro').classList.contains('ativa') || $('t-sucesso').classList.contains('ativa') ||
+  var ocupado = ($('t-transf').classList.contains('ativa') && S.t && S.t.animal) ||
     ($('modal').classList.contains('on') && !S._travado) || $('carregando').classList.contains('on');
   if (!ocupado) { location.reload(); return; }
   setTimeout(recarregarQuandoPuder, 15000);
@@ -634,8 +665,9 @@ setInterval(conferirBloqueio, 20000);
 
 /* ======================= Menu de atividades ======================= */
 var ATIVIDADES = [
-  { id: 'transf', ico: '🔁', tit: 'Transferência / Rejeição', sub: 'Vários animais pela foto do brinco', pronto: true },
+  { id: 'transf', ico: '🔁', tit: 'Transferência / Rejeição', sub: 'Animal → pasto → motivo', pronto: true },
   { id: 'med', ico: '💉', tit: 'Medicação de animais', sub: 'Vacinas e remédios aplicados', pronto: false },
+  { id: 'cons', ico: '🔎', tit: 'Consultar animal', sub: 'Digite o número e veja a baia e os dados', pronto: true },
   { id: 'alm', ico: '📦', tit: 'Almoxarifado / Estoque', sub: 'Entradas, saídas e estoque', pronto: false }
 ];
 /** Atividades liberadas para quem está usando (coluna "Atividades" da aba Colaboradores; vazio = todas). */
@@ -645,7 +677,7 @@ function atividadesLiberadas() {
   var t = semAcento(c && c.atividades);
   if (!t || /todas/.test(t)) return ATIVIDADES;
   return ATIVIDADES.filter(function (a) {
-    return (a.id === 'transf' && /transf|rejei|refug/.test(t)) || (a.id === 'med' && /medic|vacin|remed/.test(t)) || (a.id === 'alm' && /almox|estoq/.test(t));
+    return a.id === 'cons' || (a.id === 'transf' && /transf|rejei|refug/.test(t)) || (a.id === 'med' && /medic|vacin|remed/.test(t)) || (a.id === 'alm' && /almox|estoq/.test(t));
   });
 }
 function desenharMenu() {
@@ -659,6 +691,7 @@ function desenharMenu() {
 }
 function abrirAtividade(id) {
   if (id === 'transf') return novaTransf(true);
+  if (id === 'cons') return irPara('t-consulta');
   modal('<h2>' + (id === 'med' ? '💉 Medicação' : '📦 Almoxarifado') + '</h2><p>Essa parte ainda está sendo montada. Em breve aparece aqui.</p>' +
     '<button class="btn" onclick="fecharModal()">Entendi</button>');
 }
@@ -667,39 +700,33 @@ function abrirAtividade(id) {
 function listaDestinos() { return (S.cfg && S.cfg.destinos && S.cfg.destinos.length) ? S.cfg.destinos : ['REJEIÇÃO', 'REFUGOS VB AGRO', 'FUNDO CURRAL', 'ENFERMARIA']; }
 function listaMotivos() { return (S.cfg && S.cfg.motivosTransf && S.cfg.motivosTransf.length) ? S.cfg.motivosTransf : ['Machucado', 'Magro / refugo de cocho', 'Doente', 'Mancando', 'Outro']; }
 function guardarRascunho() { return CM.kv.set('rascunho', S.t); }
+function novoRascunho() { return { loteId: 'TR' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), animal: null, destino: '', motivo: '', obs: '', inicio: agoraLocal() }; }
 function novaTransf(continuar) {
-  if (!(continuar && S.t && S.t.animais && S.t.animais.length)) S.t = { loteId: 'TR' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), destino: '', motivo: '', obs: '', animais: [], inicio: agoraLocal() };
+  if (!(continuar && S.t && S.t.animal)) S.t = novoRascunho();
   guardarRascunho(); irPara('t-transf');
+  if (!S.t.animal) setTimeout(function () { var i = $('tr-num'); if (i) i.value = ''; }, 0);
 }
 function desenharTransf() {
-  if (!S.t) S.t = { loteId: 'TR' + Date.now().toString(36).toUpperCase(), destino: '', motivo: '', obs: '', animais: [] };
+  if (!S.t || !('animal' in S.t)) S.t = novoRascunho();
+  var a = S.t.animal;
+  $('tr-pa').style.display = a ? 'none' : 'block';
+  $('tr-pd').style.display = a ? 'block' : 'none';
+  if (!a) { $('tr-achados').innerHTML = ''; return; }
   var ch = function (lista, atual, fn) {
     return lista.map(function (v, i) { return '<button class="chip' + (v === atual ? ' sel' : '') + '" onclick="' + fn + '(' + i + ')">' + esc(v) + '</button>'; }).join('');
   };
+  $('tr-brinco').textContent = a.brinco;
+  $('tr-local').textContent = a.naBase ? 'Está em: ' + (a.local || 'sem local') : '⚠ Não está no ativo';
   $('tr-destinos').innerHTML = ch(listaDestinos(), S.t.destino, 'escolherDestino');
+  $('tr-pm').style.display = S.t.destino ? 'block' : 'none';
   $('tr-motivos').innerHTML = ch(listaMotivos(), S.t.motivo, 'escolherMotivo');
   $('tr-obs').value = S.t.obs || '';
-  $('tr-lista').innerHTML = S.t.animais.slice().reverse().map(function (a) {
-    return '<div class="anim"><img src="' + a.miniatura + '" alt=""><div class="t"><b>' + esc(a.brinco) + '</b>' +
-      '<div>' + (a.naBase ? esc(a.local || 'sem local') + (a.categoria ? ' · ' + esc(a.categoria) : '') : '⚠ não está no ativo') + '</div></div>' +
-      '<button class="x" onclick="tirarAnimal(\'' + esc(a.brinco) + '\')">✕</button></div>';
-  }).join('');
-  $('tr-n').textContent = S.t.animais.length;
-  $('tr-resumo').textContent = S.t.destino ? '→ ' + S.t.destino + (S.t.motivo ? ' · ' + S.t.motivo : '') : 'escolha o destino';
+  $('tr-fin').disabled = !(S.t.destino && S.t.motivo);
 }
 function escolherDestino(i) { S.t.destino = listaDestinos()[i]; guardarRascunho(); desenharTransf(); }
 function escolherMotivo(i) { S.t.motivo = listaMotivos()[i]; guardarRascunho(); desenharTransf(); }
-function tirarAnimal(brinco) {
-  modal('<h2>Tirar este animal?</h2><p><b>' + esc(brinco) + '</b> sai desta transferência.</p>' +
-    '<button class="btn" style="background:var(--erro)" onclick="fecharModal();S.t.animais=S.t.animais.filter(function(a){return a.brinco!==\'' + esc(brinco) + '\'});guardarRascunho();desenharTransf()">Tirar</button>' +
-    '<button class="btn sec" onclick="fecharModal()">Voltar</button>');
-}
-function cancelarTransf() {
-  if (!S.t || !S.t.animais.length) { S.t = null; CM.kv.set('rascunho', null); return irPara('t-inicio'); }
-  modal('<h2>Cancelar a transferência?</h2><p>Os <b>' + S.t.animais.length + '</b> animais já fotografados serão descartados.</p>' +
-    '<button class="btn" style="background:var(--erro)" onclick="fecharModal();S.t=null;CM.kv.set(\'rascunho\',null);irPara(\'t-inicio\')">Descartar</button>' +
-    '<button class="btn sec" onclick="fecharModal()">Continuar fotografando</button>');
-}
+function trocarAnimal() { S.t.animal = null; guardarRascunho(); desenharTransf(); $('tr-num').value = ''; }
+function cancelarTransf() { S.t = null; CM.kv.set('rascunho', null); irPara('t-inicio'); }
 
 /* --- qualidade da foto: nitidez (variação do laplaciano) e luz --- */
 function qualidadeFoto(img) {
@@ -718,7 +745,6 @@ var NITIDEZ_MIN = 12;
 async function fotoAnimal(input) {
   var file = input.files && input.files[0]; input.value = '';
   if (!file) return;
-  if (!S.t.destino) { toast('Escolha primeiro para onde os animais vão (passo 1).', 4000); }
   carregando(true, 'Conferindo a foto…');
   try {
     var img = await arquivoParaImagem(file);
@@ -753,11 +779,60 @@ async function lerFotoAnimal() {
   carregando(false);
   confirmarAnimal(num);
 }
+/** Coluna da base cujo nome passa no teste (nomes sem acento, minúsculos). */
+function colBase(teste) { var b = S.base; return b ? b.cab.findIndex(function (h) { return teste(semAcento(h)); }) : -1; }
+function valCol(linha, i) { return i >= 0 ? String(linha[i] || '').trim() : ''; }
+function numBR(v) { var n = parseFloat(String(v).replace(/\./g, '').replace(',', '.')); return isNaN(n) ? v : (Math.round(n * 10) / 10).toLocaleString('pt-BR') + ' kg'; }
+/** Dados do animal para mostrar: baia, era, entrada, pesos. */
+function dadosAnimal(linha) {
+  var b = S.base;
+  var iPesoEnt = colBase(function (h) { return h.indexOf('peso') >= 0 && /entrada|inicial|chegada/.test(h); });
+  var iUlt = colBase(function (h) { return h.indexOf('peso') >= 0 && h.indexOf('data') < 0 && h.indexOf('dt') !== 0; });
+  var iDtUlt = colBase(function (h) { return h.indexOf('peso') >= 0 && (h.indexOf('data') >= 0 || h.indexOf('dt') === 0); });
+  var era = valCol(linha, colBase(function (h) { return h.indexOf('era') === 0; }));
+  var ult = valCol(linha, iUlt), dtUlt = valCol(linha, iDtUlt);
+  return {
+    brinco: String(linha[b.idx]).trim(),
+    baia: b.lote >= 0 ? String(linha[b.lote] || '').trim() : '',
+    retiro: valCol(linha, colBase(function (h) { return h.indexOf('retiro') === 0; })),
+    categoria: valCol(linha, colBase(function (h) { return h.indexOf('categoria') === 0; })),
+    raca: valCol(linha, colBase(function (h) { return h.indexOf('raca') === 0; })),
+    era: era ? era + (/^\d+$/.test(era) ? ' meses' : '') : '',
+    entrada: valCol(linha, colBase(function (h) { return h === 'entrada' || h.indexOf('data de entrada') === 0 || h === 'dt_entrada'; })),
+    pesoEntrada: iPesoEnt >= 0 ? numBR(valCol(linha, iPesoEnt)) : '',
+    ultimoPeso: ult ? numBR(ult) + (dtUlt ? ' em ' + dtUlt : '') : '',
+    fazenda: valCol(linha, colBase(function (h) { return h === 'fazenda'; }))
+  };
+}
+function htmlDados(d, comBaia) {
+  var l = [['SISBOV', d.brinco]];
+  if (comBaia) l.push(['Baia / pasto', d.baia]);
+  l.push(['Categoria', d.categoria], ['Raça', d.raca], ['Era', d.era]);
+  l.push(['Peso de entrada', d.pesoEntrada || (d.ultimoPeso ? '— (veja o último peso)' : '')], ['Data de entrada', d.entrada], ['Último peso', d.ultimoPeso]);
+  return l.filter(function (x) { return x[1]; }).map(function (x) { return '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>'; }).join('');
+}
+/** Transferência: busca pelo número digitado. */
+function buscarDigitado() {
+  var num = $('tr-num').value.trim(), box = $('tr-achados');
+  if (CM.normBrinco(num).length < 3) { box.innerHTML = '<p class="nota">Digite pelo menos 3 números.</p>'; return; }
+  var achados = procurarAnimal(num), b = S.base;
+  S._achados = achados; S._fotoPendente = null;
+  if (!achados.length) {
+    box.innerHTML = '<div class="aviso">Nenhum animal com esse número no ativo.</div>' +
+      (num.replace(/\D/g, '').length >= 6 ? '<button class="btn sec" onclick="adicionarForaBase(\'' + esc(num.replace(/\D/g, '')) + '\')">Usar mesmo assim (não está no ativo)</button>' : '');
+    return;
+  }
+  box.innerHTML = '<div class="colab-lista">' + achados.map(function (r, i) {
+    return '<button class="colab-bt" onclick="adicionarAnimal(' + i + ')"><span class="av">✔</span><span><b>' + esc(r[b.idx]) + '</b>' +
+      '<small>' + esc((b.lote >= 0 ? r[b.lote] : '') || 'sem local') + (campoBase(r, 'Categoria') ? ' · ' + esc(campoBase(r, 'Categoria')) : '') + '</small></span></button>';
+  }).join('') + '</div>' + (achados.length >= 8 ? '<p class="nota">Mostrando 8. Digite mais números para achar mais rápido.</p>' : '');
+}
+
 function procurarAnimal(num) {
   var b = S.base, alvo = CM.normBrinco(num);
   if (!b || !alvo) return [];
   var exato = b.linhas.filter(function (r) { return CM.normBrinco(r[b.idx]) === alvo; });
-  if (exato.length || alvo.length < 5) return exato;
+  if (exato.length || alvo.length < 3) return exato;
   return b.linhas.filter(function (r) { var k = CM.normBrinco(r[b.idx]); return k.slice(-alvo.length) === alvo || k.indexOf(alvo) >= 0; }).slice(0, 8);
 }
 function campoBase(linha, nome) { var b = S.base, i = b.cab.findIndex(function (h) { return semAcento(h) === semAcento(nome); }); return i >= 0 ? String(linha[i] || '').trim() : ''; }
@@ -779,51 +854,42 @@ function confirmarAnimal(num) {
     '<button class="btn link" onclick="fecharModal();document.getElementById(\'tr-foto\').click()">📷 Tirar outra foto</button>' +
     '<button class="btn link" onclick="fecharModal();S._fotoPendente=null">Cancelar</button>');
 }
-function jaNaLista(brinco) { var k = CM.normBrinco(brinco); return S.t.animais.some(function (a) { return CM.normBrinco(a.brinco) === k; }); }
 function adicionarAnimal(i) {
   var r = S._achados[i], b = S.base, f = S._fotoPendente;
-  var brinco = String(r[b.idx]).trim();
-  if (jaNaLista(brinco)) { fecharModal(); return toast('Esse animal já está nesta transferência.', 4000); }
-  S.t.animais.push({ brinco: brinco, naBase: true, local: b.lote >= 0 ? String(r[b.lote] || '').trim() : '', categoria: campoBase(r, 'Categoria'),
-    fazenda: campoBase(r, 'Fazenda'), foto: f.foto, miniatura: f.mini, hora: agoraLocal() });
-  fimAdicionar(brinco);
+  var d = dadosAnimal(r);
+  S.t.animal = { brinco: d.brinco, naBase: true, local: d.baia, categoria: d.categoria, fazenda: d.fazenda, dados: d,
+    foto: f ? f.foto : '', hora: agoraLocal() };
+  fimAdicionar();
 }
 function adicionarForaBase(num) {
   var f = S._fotoPendente;
-  if (jaNaLista(num)) { fecharModal(); return toast('Esse animal já está nesta transferência.', 4000); }
-  S.t.animais.push({ brinco: num, naBase: false, local: '', categoria: '', fazenda: '', foto: f.foto, miniatura: f.mini, hora: agoraLocal() });
-  fimAdicionar(num);
+  S.t.animal = { brinco: num, naBase: false, local: '', categoria: '', fazenda: '', dados: { brinco: num }, foto: f ? f.foto : '', hora: agoraLocal() };
+  fimAdicionar();
 }
-function fimAdicionar(brinco) {
-  S._fotoPendente = null; fecharModal(); guardarRascunho(); desenharTransf();
-  toast('✔ ' + brinco + ' adicionado · ' + S.t.animais.length + ' animal(is)', 2500);
+function fimAdicionar() {
+  S._fotoPendente = null; fecharModal(); guardarRascunho(); desenharTransf(); window.scrollTo(0, 0);
 }
 function concluirTransf() {
   var t = S.t;
-  if (!t.destino) return toast('Escolha para onde os animais vão (passo 1).', 4000);
-  if (!t.motivo) return toast('Escolha o motivo (passo 2).', 4000);
-  if (!t.animais.length) return toast('Fotografe o brinco de pelo menos um animal (passo 3).', 4000);
-  modal('<h2>Concluir a transferência?</h2><p style="font-size:18px"><b>' + t.animais.length + '</b> animal(is) para <b>' + esc(t.destino) + '</b><br>Motivo: ' + esc(t.motivo) + '</p>' +
-    '<button class="btn" onclick="fecharModal();gravarTransf()">✔ Confirmar</button><button class="btn sec" onclick="fecharModal()">Voltar</button>');
+  if (!t.animal) return toast('Escolha o animal (passo 1).', 4000);
+  if (!t.destino) return toast('Escolha o pasto de destino (passo 2).', 4000);
+  if (!t.motivo) return toast('Escolha o motivo (passo 3).', 4000);
+  gravarTransf();
 }
 async function gravarTransf() {
-  var t = S.t, dia = hojeISO();
+  var t = S.t, a = t.animal, dia = hojeISO();
   carregando(true, 'Guardando…');
   try {
-    for (var i = 0; i < t.animais.length; i++) {
-      var a = t.animais[i];
-      await CM.fila.add({ idLocal: t.loteId + '-' + (i + 1), acao: 'registrarRefugo', loteId: t.loteId, criadoEm: a.hora || agoraLocal(), data: dia,
-        destino: t.destino, motivo: t.motivo, observacao: t.obs || '', colaborador: S.nome, brinco: a.brinco, localAtual: a.local,
-        fazenda: a.fazenda, naBase: a.naBase, fotoBase64: a.foto.split(',')[1] });
-    }
+    await CM.fila.add({ idLocal: t.loteId + '-1', acao: 'registrarRefugo', loteId: t.loteId, criadoEm: a.hora || agoraLocal(), data: dia,
+      destino: t.destino, motivo: t.motivo, observacao: t.obs || '', colaborador: S.nome, brinco: a.brinco, localAtual: a.local,
+      fazenda: a.fazenda, naBase: a.naBase, fotoBase64: a.foto ? a.foto.split(',')[1] : '' });
     var hist = (await CM.kv.get('lotesLocais')) || [];
-    hist.unshift({ loteId: t.loteId, data: dia, destino: t.destino, motivo: t.motivo, n: t.animais.length, colaborador: S.nome,
-      animais: t.animais.map(function (a) { return { brinco: a.brinco, local: a.local }; }) });
+    hist.unshift({ loteId: t.loteId, data: dia, destino: t.destino, motivo: t.motivo, n: 1, colaborador: S.nome, animais: [{ brinco: a.brinco, local: a.local }] });
     await CM.kv.set('lotesLocais', hist.slice(0, 60));
-    var n = t.animais.length, dest = t.destino;
     S.t = null; await CM.kv.set('rascunho', null);
     carregando(false);
-    $('ok-txt').innerHTML = '<b>' + n + '</b> animal(is) para <b>' + esc(dest) + '</b>';
+    $('ok-txt').innerHTML = '<b>' + esc(a.brinco) + '</b><br>' + esc(a.local || 'sem local') + ' → <b>' + esc(t.destino) + '</b><br><span style="font-size:15px">Motivo: ' + esc(t.motivo) + '</span>';
+    $('ok-dados').innerHTML = a.naBase ? htmlDados(a.dados, true) : '<span>SISBOV</span><b>' + esc(a.brinco) + '</b><span>Situação</span><b>Não está no ativo</b>';
     $('ok-estado').textContent = online() ? 'Enviando para a planilha…' : '📴 Sem internet: ficou guardado no aparelho e vai sozinho quando a conexão voltar.';
     mostrar('t-ok');
     pedirSyncEmSegundoPlano();
@@ -831,6 +897,33 @@ async function gravarTransf() {
     if (r && r.enviados && !r.restantes) $('ok-estado').textContent = '✅ Enviado para a planilha.';
     else if (online() && r && r.restantes) $('ok-estado').textContent = 'Ainda enviando (' + r.restantes + ' na fila). Pode continuar usando.';
   } catch (e) { carregando(false); toast('Não consegui guardar: ' + e.message, 6000); }
+}
+
+/* ======================= Consultar animal ======================= */
+function abrirConsulta() {
+  $('co-num').value = ''; $('co-res').innerHTML = '';
+  $('co-base').textContent = S.base && S.base.baixadaEm ? 'Base de animais do celular: atualizada em ' + fmtHora(S.base.baixadaEm) + '.' : '';
+  setTimeout(function () { $('co-num').focus(); }, 150);
+}
+function consultar() {
+  var num = $('co-num').value.trim(), box = $('co-res');
+  if (CM.normBrinco(num).length < 3) { box.innerHTML = '<p class="nota">Digite pelo menos 3 números.</p>'; return; }
+  var achados = procurarAnimal(num), b = S.base;
+  S._consulta = achados;
+  if (!achados.length) { box.innerHTML = '<div class="aviso">Nenhum animal com esse número no ativo.</div>'; return; }
+  if (achados.length === 1) return mostrarConsulta(0);
+  box.innerHTML = '<p class="nota">Qual destes?</p><div class="colab-lista">' + achados.map(function (r, i) {
+    return '<button class="colab-bt" onclick="mostrarConsulta(' + i + ')"><span class="av">🔎</span><span><b>' + esc(r[b.idx]) + '</b>' +
+      '<small>' + esc((b.lote >= 0 ? r[b.lote] : '') || 'sem local') + '</small></span></button>';
+  }).join('') + '</div>';
+}
+function mostrarConsulta(i) {
+  var d = dadosAnimal(S._consulta[i]);
+  $('co-res').innerHTML = '<div class="card onde" style="margin-top:14px"><div class="rot">ONDE ESTÁ · BAIA / PASTO DE CADASTRO</div>' +
+    '<div class="baia-g">' + esc(d.baia || 'sem local') + '</div>' + (d.retiro ? '<div class="nota">' + esc(d.retiro) + '</div>' : '') + '</div>' +
+    '<h3>Dados do animal</h3><div class="card dados">' + htmlDados(d, false) + '</div>' +
+    '<button class="btn" onclick="abrirConsulta()">🔎 Consultar outro número</button>';
+  window.scrollTo(0, 0);
 }
 
 /* ======================= Status, fila e envios ======================= */
