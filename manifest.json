@@ -1,0 +1,39 @@
+{
+  "name": "Controles VB Agro · Fazenda Fortaleza do Guaporé",
+  "short_name": "Controles VB Agro",
+  "description": "Transferência/rejeição de animais, medicação e almoxarifado, com funcionamento sem internet",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0c6642",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./fortaleza-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./fortaleza-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./fortaleza-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./fortaleza-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
