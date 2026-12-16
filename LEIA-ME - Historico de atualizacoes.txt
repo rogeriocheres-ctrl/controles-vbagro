@@ -1,0 +1,20 @@
+CONTROLES VB AGRO - Fazenda Fortaleza do Guaporé · Confinamento Galerinha
+(app separado do Controle de Mortes)
+
+Endereço do app:  https://rogeriocheres-ctrl.github.io/controles-vbagro/
+Repositório:      github.com/rogeriocheres-ctrl/controles-vbagro
+Planilha:         "Controles VB Agro" (Google Drive)
+Servidor:         projeto Apps Script "Controles VB Agro" (Extensões > Apps Script na planilha)
+PIN de entrada:   o mesmo do app de mortes. Senha do admin: a mesma.
+
+Pastas no Drive (criadas sozinhas):
+  Controles VB Agro - Fotos                  -> fotos dos brincos (subpasta Transferências)
+  Controles VB Agro - Atualizar ativo        -> coloque aqui o CSV do ativo; o app atualiza em até 1 hora
+  Controles VB Agro - Cópias de segurança    -> cópia da planilha todo dia de madrugada
+
+Atualização 1 (16/12/2026) - Primeira versão.
+  Tela inicial com PIN e "Quem está usando?". Atividades: Transferência/Rejeição (pronta),
+  Medicação e Almoxarifado (em montagem).
+  Transferência: destino, motivo, foto nítida do brinco de cada animal, leitura do número,
+  funciona sem internet. Relatórios do admin: planilha TRANSFERIR e PDF com fotos.
+  Base de animais começou com uma cópia do ativo do app de mortes (12.163 animais).
