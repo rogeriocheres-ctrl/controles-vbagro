@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Controles VB Agro">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="./fortaleza-192.png">
-<link rel="apple-touch-icon" href="./fortaleza-192.png">
+<link rel="icon" href="./icone-app-192.png">
+<link rel="apple-touch-icon" href="./icone-app-192.png">
 <title>Controles VB Agro · Fortaleza do Guaporé</title>
 <style>
 
@@ -311,7 +311,7 @@
 </div>
 
 <header>
-  <div class="marca"><img class="logo-mini" src="./logo-simbolo.png" alt=""><div><h1 id="h-fazenda">Controles VB Agro</h1>
+  <div class="marca"><img class="logo-mini" src="./icone-app-192.png" alt=""><div><h1 id="h-fazenda">Controles VB Agro</h1>
   <div class="sub" id="h-sub">Fazenda Fortaleza do Guaporé</div></div></div>
   <button class="status" id="status" onclick="irPara('t-envios')"><span class="bol"></span><span id="status-txt">…</span><span class="seta">›</span></button>
 </header>
@@ -351,6 +351,7 @@
           <button class="btn" onclick="buscarDigitado()">Buscar</button></div>
         <div id="tr-achados"></div>
       </div>
+      <div id="tr-meus"></div>
     </div>
     <div id="tr-pd" style="display:none">
       <div class="card animal-sel"><div><div class="rot">ANIMAL</div><b id="tr-brinco"></b><div class="nota" id="tr-local" style="margin-top:2px"></div></div>
@@ -390,6 +391,7 @@
           <button class="btn" onclick="buscarDigitado('md')">Buscar</button></div>
         <div id="md-achados"></div>
       </div>
+      <div id="md-meus"></div>
     </div>
     <div id="md-pd" style="display:none">
       <div class="card animal-sel"><div><div class="rot">ANIMAL</div><b id="md-brinco"></b><div class="nota" id="md-local" style="margin-top:2px"></div></div>
@@ -684,7 +686,7 @@ function bloquear(aviso) {
   if ((S.cfg && S.cfg.pinHash) || aviso) passoPin(aviso); else passoQuem();
 }
 function cabecaBloqueio(tit, sub) {
-  return '<div class="topo"><img src="./logo-simbolo.png" alt=""><div><h2>' + tit + '</h2><div class="nota" style="font-size:15px">' + sub + '</div></div></div>';
+  return '<div class="topo"><img src="./icone-app-192.png" alt=""><div><h2>' + tit + '</h2><div class="nota" style="font-size:15px">' + sub + '</div></div></div>';
 }
 function passoPin(aviso) {
   $('bloqueio-corpo').innerHTML = cabecaBloqueio('🔒 App bloqueado', esc(aviso || 'Ficou um tempo sem uso. Digite o código da fazenda.')) +
@@ -795,7 +797,7 @@ function desenharTransf() {
   var a = S.t.animal;
   $('tr-pa').style.display = a ? 'none' : 'block';
   $('tr-pd').style.display = a ? 'block' : 'none';
-  if (!a) { $('tr-achados').innerHTML = ''; return; }
+  if (!a) { $('tr-achados').innerHTML = ''; meusLancamentos('t'); return; }
   var ch = function (lista, atual, fn) {
     return lista.map(function (v, i) { return '<button class="chip' + (v === atual ? ' sel' : '') + '" onclick="' + fn + '(' + i + ')">' + esc(v) + '</button>'; }).join('');
   };
@@ -812,7 +814,7 @@ function desenharTransf() {
 function escolherDestino(i) { S.t.destino = listaDestinos()[i]; guardarRascunho(); desenharTransf(); }
 function escolherMotivo(i) { S.t.motivo = listaMotivos()[i]; guardarRascunho(); desenharTransf(); }
 function trocarAnimal() { S.t.animal = null; guardarRascunho(); desenharTransf(); $('tr-num').value = ''; }
-function cancelarTransf() { var ed = S.t && S.t.editId; S.t = null; CM.kv.set('rascunho', null); irPara(ed ? 't-hist' : 't-inicio'); }
+function cancelarTransf() { var ed = S.t && S.t.editId; S.t = null; CM.kv.set('rascunho', null); if (ed && S._voltar === 't-transf') novaTransf(); else irPara(ed ? 't-hist' : 't-inicio'); }
 
 /* --- qualidade da foto: nitidez (variação do laplaciano) e luz --- */
 function qualidadeFoto(img) {
@@ -1054,7 +1056,7 @@ function desenharMed() {
   var a = S.m.animal;
   $('md-pa').style.display = a ? 'none' : 'block';
   $('md-pd').style.display = a ? 'block' : 'none';
-  if (!a) { $('md-achados').innerHTML = ''; return; }
+  if (!a) { $('md-achados').innerHTML = ''; meusLancamentos('m'); return; }
   $('md-brinco').textContent = a.brinco;
   $('md-trocar').style.display = S.m.editId ? 'none' : ''; $('md-editando').style.display = S.m.editId ? 'block' : 'none';
   $('md-fin').textContent = S.m.editId ? '✔ Salvar correção' : '✔ Finalizar medicação';
@@ -1076,7 +1078,7 @@ function conferirMed() {
 function escolherCausa(i) { S.m.causa = listaCausas()[i]; guardarRascunhoMed(); desenharMed(); }
 function trocarAnimalMed() { S.m.animal = null; guardarRascunhoMed(); desenharMed(); $('md-num').value = ''; }
 function tirarMed(i) { S.m.meds.splice(i, 1); guardarRascunhoMed(); desenharMed(); }
-function cancelarMed() { var ed = S.m && S.m.editId; S.m = null; CM.kv.set('rascunhoMed', null); irPara(ed ? 't-hist' : 't-inicio'); }
+function cancelarMed() { var ed = S.m && S.m.editId; S.m = null; CM.kv.set('rascunhoMed', null); if (ed && S._voltar === 't-med') novaMed(); else irPara(ed ? 't-hist' : 't-inicio'); }
 
 /* busca de medicamento */
 function abrirBuscaMed() {
@@ -1225,7 +1227,8 @@ function verMed(id) {
     '<button class="btn link" onclick="fecharModal()">Fechar</button>');
 }
 function corrigirMed(id) {
-  var r = (S._medL || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  var r = (S._medL || []).concat((S.histM && S.histM.registros) || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  S._voltar = $('t-med').classList.contains('ativa') ? 't-med' : 't-hist';
   fecharModal(); S._alvo = 'md';
   var porId = {}; (S.cat || []).forEach(function (c) { porId[c.id] = c; });
   var meds = (r.itens && r.itens.length ? r.itens : partesMeds(r.meds).map(function (p) { return { id: '', nome: p.nome, qtd: p.q, un: /dose/.test(p.un) ? 'dose' : p.un }; }))
@@ -1240,8 +1243,47 @@ async function salvarCorrecaoMed() {
     await CM.api('editarMedicacao', { pin: S.pin, senha: S.admin ? S.admSenha : '', dados: { id: m.editId, causa: m.causa, observacao: m.obs || '', colaborador: S.nome,
       itens: m.meds.map(function (x) { return { id: x.id, nome: x.nome, qtd: numQ(x.qtd), un: x.un }; }) } });
     carregando(false); S.m = null; CM.kv.set('rascunhoMed', null); S.histM = null; toast('✔ Medicação corrigida.', 3500);
-    S.histTipo = 'm'; irPara('t-hist');
+    S.histTipo = 'm'; if (S._voltar === 't-med') novaMed(); else irPara('t-hist');
   } catch (e) { carregando(false); toast(e.message, 6000); }
+}
+/** Lista "Meus lançamentos" no passo 1 da Medicação (m) e da Transferência (t), com Editar e Excluir. */
+var _buscandoMeus = {};
+async function meusLancamentos(tipo, forcar) {
+  var box = $(tipo === 'm' ? 'md-meus' : 'tr-meus'); if (!box) return;
+  var dados = tipo === 'm' ? S.histM : S.hist;
+  if ((!dados || forcar) && online() && !_buscandoMeus[tipo]) {
+    _buscandoMeus[tipo] = true;
+    box.innerHTML = '<p class="nota">Carregando seus lançamentos…</p>';
+    try {
+      dados = await CM.api(tipo === 'm' ? 'medicacoes' : 'transferencias', { pin: S.pin }, 45000);
+      if (tipo === 'm') { S.histM = dados; CM.kv.set('histMed', dados); } else { S.hist = dados; CM.kv.set('histTransf', dados); }
+    } catch (e) { dados = dados || (await CM.kv.get(tipo === 'm' ? 'histMed' : 'histTransf')); }
+    _buscandoMeus[tipo] = false;
+  }
+  var lim = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
+  var l = ((dados && dados.registros) || []).filter(function (r) { return r.data >= lim && (S.admin || podeMexer(r)); })
+    .sort(function (a, b) { return (a.data + (a.lancado || '') < b.data + (b.lancado || '')) ? 1 : -1; }).slice(0, 15);
+  var pend = (await CM.fila.todos()).filter(function (it) { return tipo === 'm' ? it.acao === 'registrarMedicacao' : it.acao !== 'registrarMedicacao'; });
+  if (!l.length && !pend.length) { box.innerHTML = ''; return; }
+  var desc = function (r) { return tipo === 'm' ? esc(r.causa) + ' · ' + esc(r.meds) : esc(r.local || '-') + ' → ' + esc(r.destino) + ' · ' + esc(r.motivo); };
+  box.innerHTML = '<h3>' + (S.admin ? 'Últimos lançamentos (7 dias)' : 'Meus lançamentos (7 dias)') + '</h3>' +
+    '<p class="nota" style="margin-top:0">Lançou errado? Toque em Editar ou Excluir.</p>' +
+    pend.map(function (it) {
+      return '<div class="lote"><div class="l1"><span>' + esc(it.brinco) + '</span><span class="pend">⏳ não enviado</span></div><div class="l2">' +
+        (tipo === 'm' ? esc(it.causa) + ' · ' + esc((it.itens || []).map(function (x) { return x.nome + ' ' + x.qtd + ' ' + nomeUn(x.un, x.qtd); }).join(', ')) : esc(it.destino) + ' · ' + esc(it.motivo)) +
+        '</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn sec mini" style="border-color:#b42318;color:#b42318" onclick="excluirPendente(\'' + esc(it.idLocal) + '\',\'' + tipo + '\')">🗑 Excluir</button></div></div>';
+    }).join('') +
+    l.map(function (r) {
+      return '<div class="lote"><div class="l1"><span>' + esc(r.sisbov) + '</span><span>' + fmtBR(r.data) + '</span></div><div class="l2">' + desc(r) +
+        (S.admin ? ' · ' + esc(r.colaborador) : '') + '</div><div style="display:flex;gap:6px;margin-top:8px">' +
+        '<button class="btn sec mini" onclick="' + (tipo === 'm' ? 'corrigirMed' : 'corrigirTransf') + '(\'' + esc(r.id) + '\')">✏️ Editar</button>' +
+        '<button class="btn sec mini" style="border-color:#b42318;color:#b42318" onclick="pedirExclusao(\'' + tipo + '\',\'' + esc(r.id) + '\',\'' + esc(r.sisbov) + '\')">🗑 Excluir</button></div></div>';
+    }).join('');
+}
+function excluirPendente(idLocal, tipo) {
+  modal('<h2>Excluir?</h2><p>Esse lançamento ainda não foi enviado e será apagado deste aparelho.</p>' +
+    '<button class="btn" style="background:#b42318;border-color:#b42318" onclick="fecharModal();CM.fila.del(\'' + idLocal + '\').then(function(){toast(\'Lançamento apagado.\');atualizarStatus();meusLancamentos(\'' + tipo + '\');})">🗑 Sim, excluir</button>' +
+    '<button class="btn sec" onclick="fecharModal()">Não, voltar</button>');
 }
 function nomeArqMed(ext) { var iv = intervalo(S.periodo); return 'Medicacoes_' + (S.causaF ? S.causaF.replace(/[^A-Za-zÀ-ú0-9]+/g, '_') + '_' : '') + iv[0] + '_a_' + iv[1] + '.' + ext; }
 async function excelMed() {
@@ -1653,6 +1695,7 @@ function animalParaEdicao(sisbov, local) {
 }
 function corrigirTransf(id) {
   var r = ((S.hist && S.hist.registros) || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  S._voltar = $('t-transf').classList.contains('ativa') ? 't-transf' : 't-hist';
   fecharModal(); S._alvo = 'tr';
   S.t = { editId: id, loteId: r.lote || id, animal: animalParaEdicao(r.sisbov, r.local), destino: r.destino, motivo: r.motivo, obs: r.obs || '', inicio: agoraLocal() };
   guardarRascunho(); irPara('t-transf');
@@ -1663,7 +1706,7 @@ async function salvarCorrecaoTransf() {
   try {
     await CM.api('editarTransferencia', { pin: S.pin, senha: S.admin ? S.admSenha : '', dados: { id: t.editId, destino: t.destino, motivo: t.motivo, observacao: t.obs || '', colaborador: S.nome } });
     carregando(false); S.t = null; CM.kv.set('rascunho', null); S.hist = null; toast('✔ Transferência corrigida.', 3500);
-    S.histTipo = 't'; irPara('t-hist');
+    S.histTipo = 't'; if (S._voltar === 't-transf') novaTransf(); else irPara('t-hist');
   } catch (e) { carregando(false); toast(e.message, 6000); }
 }
 function pedirExclusao(tipo, id, sisbov) {
@@ -1680,7 +1723,8 @@ async function excluirReg(tipo, id) {
   try {
     await CM.api('excluirLancamento', { pin: S.pin, senha: S.admin ? S.admSenha : '', dados: { tipo: tipo, id: id, motivo: mot, colaborador: S.nome } });
     carregando(false); fecharModal(); toast('✔ Lançamento excluído.', 3500);
-    if (tipo === 'm') { S.histM = null; carregarHistMed(true); } else { S.hist = null; carregarHist(true); }
+    if ($('t-med').classList.contains('ativa') || $('t-transf').classList.contains('ativa')) { if (tipo === 'm') S.histM = null; else S.hist = null; meusLancamentos(tipo, true); }
+    else if (tipo === 'm') { S.histM = null; carregarHistMed(true); } else { S.hist = null; carregarHist(true); }
   } catch (e) { carregando(false); toast(e.message, 6000); }
 }
 function nomeArq(ext) {
